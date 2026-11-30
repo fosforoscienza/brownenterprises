@@ -322,7 +322,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       <div class="pf"><label for="p-incPeer">Incontri peer-to-peer per classe</label><input type="number" id="p-incPeer" data-p="incPeer" min="0" step="1"></div>
       <div class="pf"><label for="p-orePeer">Ore per incontro peer-to-peer</label><input type="number" id="p-orePeer" data-p="orePeer" min="0" step="0.5"></div>
       <div class="pf"><label for="p-mesi">Durata progetto (mesi)</label><input type="number" id="p-mesi" data-p="mesi" min="1" step="1"></div>
-      <div class="pf"><label for="p-perSet">Unità servite da un set di kit</label><input type="number" id="p-perSet" data-p="perSet" min="1" step="1"></div>
+      <div class="pf"><label for="p-perSet">Numero mostre</label><input type="number" id="p-perSet" data-p="perSet" min="0" step="1"></div>
       <div class="pf"><label for="p-ind">Costi indiretti (%)</label><input type="number" id="p-ind" data-p="ind" min="0" step="0.5"></div>
     </div>
     <div class="derived" id="derived"></div>
@@ -396,7 +396,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     classe: { l: "per classe", u: "classi" },
     unita: { l: "per unità", u: "unità" },
     topic: { l: "per topic", u: "topic" },
-    kit: { l: "per set di kit", u: "set" },
+    kit: { l: "per mostra", u: "mostre" },
     mese: { l: "al mese", u: "mesi" },
     una: { l: "una tantum", u: "" }
   };
@@ -516,7 +516,9 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     var hLab = n(p.incLab) * n(p.oreLab), hPeer = n(p.incPeer) * n(p.orePeer);
     return {
       units: units, classi: classi, studenti: classi * n(p.stud), topic: n(p.topic),
-      sets: Math.ceil(units / Math.max(1, Math.round(n(p.perSet)))), mesi: n(p.mesi),
+      // «perSet» e «kit» sono nomi storici: oggi sono il numero di mostre e la
+      // ricorrenza «per mostra» (prima: unita' servite da un set di kit)
+      sets: Math.round(n(p.perSet)), mesi: n(p.mesi),
       hLab: hLab, hPeer: hPeer, hClass: hLab + hPeer, hTot: classi * (hLab + hPeer),
       base: { none: 1, oreLab: hLab, incLab: n(p.incLab), orePeer: hPeer, incPeer: n(p.incPeer) }
     };
@@ -573,7 +575,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       "<span>Studenti <b>" + num.format(d.studenti) + "</b></span>" +
       "<span>Ore STEM per classe <b>" + num.format(d.hClass) + "</b> (" + num.format(d.hLab) + " lab + " + num.format(d.hPeer) + " peer)</span>" +
       "<span>Ore STEM totali <b>" + num.format(d.hTot) + "</b></span>" +
-      "<span>Set di kit <b>" + num.format(d.sets) + "</b></span>";
+      "<span>Mostre <b>" + num.format(d.sets) + "</b></span>";
 
     var direct = 0, secTot = [], perClassRec = 0, byTipo = { interno: 0, esterno: 0, consumo: 0, investimento: 0, altro: 0 };
     state.sections.forEach(function (sec, si) {
