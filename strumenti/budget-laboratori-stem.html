@@ -173,6 +173,8 @@ input[type="number"] { text-align: right; }
 input::placeholder { color: var(--subtle-fg); opacity: .75; }
 select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, var(--muted-fg) 50%), linear-gradient(135deg, var(--muted-fg) 50%, transparent 50%); background-position: calc(100% - 14px) 15px, calc(100% - 9px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
 select option { background: #082f49; color: #fff; }
+/* «Materiali di investimento» deve leggersi intero */
+select[data-f="tipo"] { min-width: 216px; }
 input:hover, select:hover, textarea:hover { border-color: rgb(255 255 255 / 0.36); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--link); }
@@ -204,11 +206,11 @@ button.del:hover { background: var(--hover); color: var(--danger); }
 /* Tabella delle voci */
 .legendnote { font-size: 13px; color: var(--muted-fg); max-width: 80ch; }
 .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-inline: -4px; }
-table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 13.5px; }
+table { width: 100%; min-width: 1140px; border-collapse: collapse; font-size: 13.5px; }
 th, td { text-align: left; padding: 6px 10px; vertical-align: middle; }
 thead th { font-size: 12px; font-weight: 500; color: var(--subtle-fg); padding-block: 10px; border-bottom: 1px solid var(--border); }
 th.num, td.num { text-align: right; }
-col.c-voce { width: 26%; } col.c-tipo { width: 11%; } col.c-rip { width: 13%; } col.c-q { width: 8%; } col.c-base { width: 16%; } col.c-cost { width: 10%; } col.c-tot { width: 13%; } col.c-del { width: 3%; }
+col.c-voce { width: 22%; } col.c-tipo { width: 18%; } col.c-rip { width: 12%; } col.c-q { width: 7%; } col.c-base { width: 15%; } col.c-cost { width: 10%; } col.c-tot { width: 13%; } col.c-del { width: 3%; }
 tbody tr[data-row]:hover td { background: rgb(255 255 255 / 0.03); }
 tr.sec th { background: var(--muted); font-size: 13.5px; font-weight: 600; color: var(--fg); padding-block: 10px; border-top: 1px solid var(--border); }
 tbody tr.sec:first-child th { border-top: 0; }
@@ -223,7 +225,7 @@ tfoot td { font-weight: 600; border-top: 1px solid var(--border); padding-block:
 tfoot tr.gap td { height: 18px; padding: 0; border-top: 1px solid var(--border); background: rgb(0 0 0 / 0.12); }
 tfoot tr.foot-head th { border-top: 1px solid var(--border); }
 tfoot tr.foot-head + tr td { border-top: 0; }
-/* Personale, materiali e altre spese scompongono i costi diretti: rientrati,
+/* Personale, materiali di consumo e di investimento e altre spese scompongono i costi diretti: rientrati,
    con l'importo una colonna prima dei totali, cosi' non sembrano addendi */
 tfoot tr.kind td { border-top: 0; padding-block: 3px; font-weight: 400; font-size: 13px; color: var(--muted-fg); }
 tfoot tr.kind.last td { padding-bottom: 12px; }
@@ -326,7 +328,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
             <button type="button" class="ghost" id="resetBtn">Ripristina valori iniziali</button>
           </div>
         </div>
-        <p class="legendnote">Totale voce = quantità × moltiplicatore × costo unitario × ricorrenza. Il moltiplicatore collega la voce ai parametri di scala. Il tipo (personale, materiali, altro) decide in quale totale finisce la voce in fondo alla tabella. «Copia tabella» copia voci e totali per un foglio o un documento.</p>
+        <p class="legendnote">Totale voce = quantità × moltiplicatore × costo unitario × ricorrenza. Il moltiplicatore collega la voce ai parametri di scala. Il tipo (personale, materiali di consumo, materiali di investimento, altro) decide in quale totale finisce la voce in fondo alla tabella. «Copia tabella» copia voci e totali per un foglio o un documento.</p>
         <span id="status" role="status"></span>
         <textarea id="fallback" rows="8" hidden aria-label="Tabella da copiare"></textarea>
         <div class="tbl-wrap">
@@ -339,7 +341,8 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
               <tr class="sec foot-head"><th colspan="8"><span class="sw" style="background:var(--link)"></span>Riepilogo</th></tr>
               <tr><td colspan="6">Costi diretti</td><td class="tot" id="fDirect"></td><td></td></tr>
               <tr class="kind"><td colspan="5" class="lab">di cui personale</td><td class="part" id="fPers"></td><td></td><td></td></tr>
-              <tr class="kind"><td colspan="5" class="lab">di cui materiali</td><td class="part" id="fMat"></td><td></td><td></td></tr>
+              <tr class="kind"><td colspan="5" class="lab">di cui materiali di consumo</td><td class="part" id="fCons"></td><td></td><td></td></tr>
+              <tr class="kind"><td colspan="5" class="lab">di cui materiali di investimento</td><td class="part" id="fInv"></td><td></td><td></td></tr>
               <tr class="kind last"><td colspan="5" class="lab">di cui altre spese (trasferte e altro)</td><td class="part" id="fAltro"></td><td></td><td></td></tr>
               <tr><td colspan="6">Costi indiretti (<span id="fIndPct"></span>%)</td><td class="tot" id="fInd"></td><td></td></tr>
               <tr class="grand"><td colspan="6">Totale attività STEM</td><td class="tot" id="fTot"></td><td></td></tr>
@@ -396,15 +399,20 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   };
   var TIPO = {
     personale: { l: "Personale" },
-    materiali: { l: "Materiali" },
+    consumo: { l: "Materiali di consumo" },
+    investimento: { l: "Materiali di investimento" },
     altro: { l: "Altro" }
   };
-  // Scenari salvati prima del campo «tipo»: lo si deduce dal nome della voce
-  function guessTipo(label) {
+  // Scenari salvati senza il campo «tipo», o col vecchio «materiali» unico:
+  // il tipo si deduce dal nome della voce
+  function guessTipo(label, old) {
     var t = String(label || "").toLowerCase();
+    var inv = /kit|attrezzatur|durevol|strument|investiment/.test(t);
+    if (old === "materiali") return inv ? "investimento" : "consumo";
     if (/trasfert|viagg|rimbors/.test(t)) return "altro";
     if (/^\s*progettazione/.test(t)) return "personale";
-    if (/materiali|kit|schede|attrezzatur/.test(t)) return "materiali";
+    if (inv) return "investimento";
+    if (/materiali|schede|consumo/.test(t)) return "consumo";
     return "personale";
   }
   var COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
@@ -445,7 +453,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function n(v) { v = parseFloat(v); return isFinite(v) && v > 0 ? v : 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function withIds(s) { s.sections.forEach(function (sec) { sec.rows.forEach(function (r) { r.id = "r" + (++uid); if (!TIPO[r.tipo]) r.tipo = guessTipo(r.label); }); }); return s; }
+  function withIds(s) { s.sections.forEach(function (sec) { sec.rows.forEach(function (r) { r.id = "r" + (++uid); if (!TIPO[r.tipo]) r.tipo = guessTipo(r.label, r.tipo); }); }); return s; }
 
   // Ripulisce uno stato letto dal browser o dal database prima di usarlo
   function sanitize(s) {
@@ -462,7 +470,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
           r = r || {};
           return {
             label: String(r.label == null ? "" : r.label).slice(0, 200),
-            tipo: TIPO[r.tipo] ? r.tipo : guessTipo(r.label),
+            tipo: TIPO[r.tipo] ? r.tipo : guessTipo(r.label, r.tipo),
             rec: REC[r.rec] ? r.rec : "classe",
             qty: n(r.qty),
             base: BASE[r.base] ? r.base : "none",
@@ -553,7 +561,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       "<span>Ore STEM totali <b>" + num.format(d.hTot) + "</b></span>" +
       "<span>Set di kit <b>" + num.format(d.sets) + "</b></span>";
 
-    var direct = 0, secTot = [], perClassRec = 0, byTipo = { personale: 0, materiali: 0, altro: 0 };
+    var direct = 0, secTot = [], perClassRec = 0, byTipo = { personale: 0, consumo: 0, investimento: 0, altro: 0 };
     state.sections.forEach(function (sec, si) {
       var st = 0;
       sec.rows.forEach(function (r) {
@@ -571,7 +579,8 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
 
     function part(v) { return eur.format(v) + '<span class="pct">' + (direct ? Math.round(v / direct * 100) : 0) + "%</span>"; }
     $("fPers").innerHTML = part(byTipo.personale);
-    $("fMat").innerHTML = part(byTipo.materiali);
+    $("fCons").innerHTML = part(byTipo.consumo);
+    $("fInv").innerHTML = part(byTipo.investimento);
     $("fAltro").innerHTML = part(byTipo.altro);
     $("fDirect").textContent = eur.format(direct);
     $("fIndPct").textContent = num.format(n(p.ind));
@@ -671,7 +680,8 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     L.push(["", "Costi diretti", "", "", "", "", "", it(lastCalc.direct), ""].join("\t"));
     // La scomposizione va nell'ultima colonna: non deve sommarsi ai totali
     L.push(["", "di cui personale", "", "", "", "", "", "", it(lastCalc.byTipo.personale)].join("\t"));
-    L.push(["", "di cui materiali", "", "", "", "", "", "", it(lastCalc.byTipo.materiali)].join("\t"));
+    L.push(["", "di cui materiali di consumo", "", "", "", "", "", "", it(lastCalc.byTipo.consumo)].join("\t"));
+    L.push(["", "di cui materiali di investimento", "", "", "", "", "", "", it(lastCalc.byTipo.investimento)].join("\t"));
     L.push(["", "di cui altre spese (trasferte e altro)", "", "", "", "", "", "", it(lastCalc.byTipo.altro)].join("\t"));
     L.push(["", "Costi indiretti (" + num.format(n(state.params.ind)) + "%)", "", "", "", "", "", it(lastCalc.ind), ""].join("\t"));
     L.push(["", "TOTALE ATTIVITÀ STEM", "", "", "", "", "", it(lastCalc.tot), ""].join("\t"));
