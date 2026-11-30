@@ -219,6 +219,10 @@ tr.add td { padding-block: 2px 8px; }
 tr.sub td { font-weight: 600; color: var(--muted-fg); border-top: 1px solid var(--border); padding-block: 9px; }
 tr.sub td.tot { color: var(--fg); }
 tfoot td { font-weight: 600; border-top: 1px solid var(--border); padding-block: 10px; }
+/* Il riepilogo si stacca dall'ultima sezione con uno spazio e una testata propria */
+tfoot tr.gap td { height: 18px; padding: 0; border-top: 1px solid var(--border); background: rgb(0 0 0 / 0.12); }
+tfoot tr.foot-head th { border-top: 1px solid var(--border); }
+tfoot tr.foot-head + tr td { border-top: 0; }
 tfoot tr.kind td { font-weight: 500; color: var(--muted-fg); }
 tfoot tr.kind td.tot { color: var(--fg); font-weight: 600; }
 tfoot tr.kind + tr:not(.kind) td { border-top-color: var(--border-hi, var(--border)); }
@@ -324,6 +328,8 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
             <thead><tr><th>Voce</th><th>Tipo</th><th>Si ripete</th><th class="num">Quantità</th><th>Moltiplicata per</th><th class="num">Costo unitario €</th><th class="num">Totale</th><th><span hidden>Elimina</span></th></tr></thead>
             <tbody id="body"></tbody>
             <tfoot>
+              <tr class="gap" aria-hidden="true"><td colspan="8"></td></tr>
+              <tr class="sec foot-head"><th colspan="8"><span class="sw" style="background:var(--link)"></span>Riepilogo</th></tr>
               <tr class="kind"><td colspan="6">Totale personale</td><td class="tot" id="fPers"></td><td></td></tr>
               <tr class="kind"><td colspan="6">Totale materiali</td><td class="tot" id="fMat"></td><td></td></tr>
               <tr class="kind"><td colspan="6">Altre spese (trasferte e altro)</td><td class="tot" id="fAltro"></td><td></td></tr>
