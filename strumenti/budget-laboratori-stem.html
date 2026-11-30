@@ -199,6 +199,15 @@ button.link:hover { background: var(--hover); }
 button.armed { background: var(--warning-bg); border-color: transparent; color: var(--warning); }
 button.del { height: 30px; width: 30px; padding: 0; border: 0; background: none; color: var(--subtle-fg); }
 button.del:hover { background: var(--hover); color: var(--danger); }
+/* Maniglia per riordinare le voci dentro la sezione: discreta, si accende al passaggio */
+.voce { display: flex; align-items: center; gap: 2px; margin-left: -8px; }
+button.grip { flex: none; height: 30px; width: 18px; padding: 0; border: 0; background: none; color: var(--subtle-fg); opacity: .35; cursor: grab; touch-action: none; transition: opacity var(--press) var(--ease-out); }
+button.grip:hover { background: none; }
+button.grip:active { transform: none; }
+tbody tr[data-row]:hover button.grip, button.grip:focus-visible { opacity: 1; }
+tr.dragging td { background: var(--card-hi) !important; }
+tr.dragging button.grip { opacity: 1; cursor: grabbing; color: var(--link); }
+body.sorting, body.sorting * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #status { font-size: 13px; color: var(--muted-fg); display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; animation: fade 200ms var(--ease-out); }
 #fallback { width: 100%; font-size: 12px; }
@@ -531,8 +540,9 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     state.sections.forEach(function (sec, si) {
       h += '<tr class="sec"><th colspan="8"><span class="sw" style="background:' + COLORS[si % COLORS.length] + '"></span>' + esc(sec.name) + "</th></tr>";
       sec.rows.forEach(function (r) {
-        h += '<tr data-row="' + r.id + '">' +
-          '<td><input type="text" id="' + r.id + '-label" data-f="label" value="' + esc(r.label) + '" aria-label="Voce"></td>' +
+        h += '<tr data-row="' + r.id + '" data-sec="' + si + '">' +
+          '<td><div class="voce"><button type="button" class="grip" data-grip="' + r.id + '" aria-label="Sposta voce ' + esc(r.label) + ' (frecce su e giù)" title="Trascina per spostare"><i class="ph ph-dots-six-vertical" aria-hidden="true"></i></button>' +
+          '<input type="text" id="' + r.id + '-label" data-f="label" value="' + esc(r.label) + '" aria-label="Voce"></div></td>' +
           '<td><select id="' + r.id + '-tipo" data-f="tipo" aria-label="Tipo">' + options(TIPO, r.tipo) + "</select></td>" +
           '<td><select id="' + r.id + '-rec" data-f="rec" aria-label="Si ripete">' + options(REC, r.rec) + "</select></td>" +
           '<td><input type="number" id="' + r.id + '-qty" data-f="qty" min="0" step="any" value="' + r.qty + '" aria-label="Quantità"></td>' +
@@ -650,6 +660,60 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       status("Voce «" + esc(lastDeleted.r.label) + "» eliminata. <button type=\"button\" class=\"link\" id=\"undoBtn\">Annulla</button>");
     }
   });
+  // Riordino delle voci dentro la propria sezione: trascinando la maniglia
+  // (mouse e touch) oppure con le frecce su e giù quando ha il focus
+  function moveRow(id, to) {
+    var f = findRow(id); if (!f) return;
+    var rows = state.sections[f.si].rows;
+    to = Math.max(0, Math.min(rows.length - 1, to));
+    if (to === f.i) return;
+    rows.splice(to, 0, rows.splice(f.i, 1)[0]);
+    lastDeleted = null;
+    buildTable(); recalc();
+  }
+  $("body").addEventListener("keydown", function (e) {
+    var g = e.target.closest("[data-grip]"); if (!g) return;
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    var id = g.getAttribute("data-grip"), f = findRow(id); if (!f) return;
+    moveRow(id, f.i + (e.key === "ArrowUp" ? -1 : 1));
+    var ng = document.querySelector('[data-grip="' + id + '"]'); if (ng) ng.focus();
+  });
+  var drag = null;
+  $("body").addEventListener("pointerdown", function (e) {
+    var g = e.target.closest("[data-grip]"); if (!g || e.button > 0) return;
+    e.preventDefault();
+    var tr = g.closest("tr");
+    drag = { id: g.getAttribute("data-grip"), tr: tr, sec: tr.getAttribute("data-sec"), pid: e.pointerId };
+    try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    tr.classList.add("dragging"); document.body.classList.add("sorting");
+  });
+  $("body").addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    var y = e.clientY;
+    if (y < 170) window.scrollBy(0, -8); else if (y > window.innerHeight - 50) window.scrollBy(0, 8);
+    var rows = Array.prototype.slice.call($("body").querySelectorAll('tr[data-sec="' + drag.sec + '"]'));
+    var before = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i] === drag.tr) continue;
+      var b = rows[i].getBoundingClientRect();
+      if (y < b.top + b.height / 2) { before = rows[i]; break; }
+    }
+    // Dopo l'ultima voce viene la riga «Aggiungi voce» della stessa sezione
+    if (!before) before = rows[rows.length - 1] === drag.tr ? null : rows[rows.length - 1].nextElementSibling;
+    if (before && before !== drag.tr && before !== drag.tr.nextElementSibling) drag.tr.parentNode.insertBefore(drag.tr, before);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    var d = drag; drag = null;
+    d.tr.classList.remove("dragging"); document.body.classList.remove("sorting");
+    var order = Array.prototype.map.call($("body").querySelectorAll('tr[data-sec="' + d.sec + '"]'), function (t) { return t.getAttribute("data-row"); });
+    var to = order.indexOf(d.id), f = findRow(d.id);
+    if (f && to !== f.i) moveRow(d.id, to);
+  }
+  $("body").addEventListener("pointerup", endDrag);
+  $("body").addEventListener("pointercancel", endDrag);
+
   $("status").addEventListener("click", function (e) {
     if (e.target.id === "undoBtn" && lastDeleted) {
       state.sections[lastDeleted.si].rows.splice(lastDeleted.i, 0, lastDeleted.r);
