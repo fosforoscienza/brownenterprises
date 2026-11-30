@@ -204,11 +204,11 @@ button.del:hover { background: var(--hover); color: var(--danger); }
 /* Tabella delle voci */
 .legendnote { font-size: 13px; color: var(--muted-fg); max-width: 80ch; }
 .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-inline: -4px; }
-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 13.5px; }
+table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 13.5px; }
 th, td { text-align: left; padding: 6px 10px; vertical-align: middle; }
 thead th { font-size: 12px; font-weight: 500; color: var(--subtle-fg); padding-block: 10px; border-bottom: 1px solid var(--border); }
 th.num, td.num { text-align: right; }
-col.c-voce { width: 31%; } col.c-rip { width: 14%; } col.c-q { width: 9%; } col.c-base { width: 18%; } col.c-cost { width: 11%; } col.c-tot { width: 14%; } col.c-del { width: 3%; }
+col.c-voce { width: 26%; } col.c-tipo { width: 11%; } col.c-rip { width: 13%; } col.c-q { width: 8%; } col.c-base { width: 16%; } col.c-cost { width: 10%; } col.c-tot { width: 13%; } col.c-del { width: 3%; }
 tbody tr[data-row]:hover td { background: rgb(255 255 255 / 0.03); }
 tr.sec th { background: var(--muted); font-size: 13.5px; font-weight: 600; color: var(--fg); padding-block: 10px; border-top: 1px solid var(--border); }
 tbody tr.sec:first-child th { border-top: 0; }
@@ -219,6 +219,9 @@ tr.add td { padding-block: 2px 8px; }
 tr.sub td { font-weight: 600; color: var(--muted-fg); border-top: 1px solid var(--border); padding-block: 9px; }
 tr.sub td.tot { color: var(--fg); }
 tfoot td { font-weight: 600; border-top: 1px solid var(--border); padding-block: 10px; }
+tfoot tr.kind td { font-weight: 500; color: var(--muted-fg); }
+tfoot tr.kind td.tot { color: var(--fg); font-weight: 600; }
+tfoot tr.kind + tr:not(.kind) td { border-top-color: var(--border-hi, var(--border)); }
 tfoot tr.grand td { font-size: 16px; background: var(--card-hi); }
 tfoot tr.grand td.tot { color: var(--link); }
 
@@ -312,18 +315,21 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
             <button type="button" class="ghost" id="resetBtn">Ripristina valori iniziali</button>
           </div>
         </div>
-        <p class="legendnote">Totale voce = quantità × moltiplicatore × costo unitario × ricorrenza. Il moltiplicatore collega la voce ai parametri di scala. «Copia tabella» copia voci e totali per un foglio o un documento.</p>
+        <p class="legendnote">Totale voce = quantità × moltiplicatore × costo unitario × ricorrenza. Il moltiplicatore collega la voce ai parametri di scala. Il tipo (personale, materiali, altro) decide in quale totale finisce la voce in fondo alla tabella. «Copia tabella» copia voci e totali per un foglio o un documento.</p>
         <span id="status" role="status"></span>
         <textarea id="fallback" rows="8" hidden aria-label="Tabella da copiare"></textarea>
         <div class="tbl-wrap">
           <table id="tbl">
-            <colgroup><col class="c-voce"><col class="c-rip"><col class="c-q"><col class="c-base"><col class="c-cost"><col class="c-tot"><col class="c-del"></colgroup>
-            <thead><tr><th>Voce</th><th>Si ripete</th><th class="num">Quantità</th><th>Moltiplicata per</th><th class="num">Costo unitario €</th><th class="num">Totale</th><th><span hidden>Elimina</span></th></tr></thead>
+            <colgroup><col class="c-voce"><col class="c-tipo"><col class="c-rip"><col class="c-q"><col class="c-base"><col class="c-cost"><col class="c-tot"><col class="c-del"></colgroup>
+            <thead><tr><th>Voce</th><th>Tipo</th><th>Si ripete</th><th class="num">Quantità</th><th>Moltiplicata per</th><th class="num">Costo unitario €</th><th class="num">Totale</th><th><span hidden>Elimina</span></th></tr></thead>
             <tbody id="body"></tbody>
             <tfoot>
-              <tr><td colspan="5">Costi diretti</td><td class="tot" id="fDirect"></td><td></td></tr>
-              <tr><td colspan="5">Costi indiretti (<span id="fIndPct"></span>%)</td><td class="tot" id="fInd"></td><td></td></tr>
-              <tr class="grand"><td colspan="5">Totale attività STEM</td><td class="tot" id="fTot"></td><td></td></tr>
+              <tr class="kind"><td colspan="6">Totale personale</td><td class="tot" id="fPers"></td><td></td></tr>
+              <tr class="kind"><td colspan="6">Totale materiali</td><td class="tot" id="fMat"></td><td></td></tr>
+              <tr class="kind"><td colspan="6">Altre spese (trasferte e altro)</td><td class="tot" id="fAltro"></td><td></td></tr>
+              <tr><td colspan="6">Costi diretti</td><td class="tot" id="fDirect"></td><td></td></tr>
+              <tr><td colspan="6">Costi indiretti (<span id="fIndPct"></span>%)</td><td class="tot" id="fInd"></td><td></td></tr>
+              <tr class="grand"><td colspan="6">Totale attività STEM</td><td class="tot" id="fTot"></td><td></td></tr>
             </tfoot>
           </table>
         </div>
@@ -375,6 +381,19 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     orePeer: { l: "ore peer-to-peer", s: "h peer" },
     incPeer: { l: "incontri peer-to-peer", s: "incontri peer" }
   };
+  var TIPO = {
+    personale: { l: "Personale" },
+    materiali: { l: "Materiali" },
+    altro: { l: "Altro" }
+  };
+  // Scenari salvati prima del campo «tipo»: lo si deduce dal nome della voce
+  function guessTipo(label) {
+    var t = String(label || "").toLowerCase();
+    if (/trasfert|viagg|rimbors/.test(t)) return "altro";
+    if (/^\s*progettazione/.test(t)) return "personale";
+    if (/materiali|kit|schede|attrezzatur/.test(t)) return "materiali";
+    return "personale";
+  }
   var COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
 
   var DEF = {
@@ -413,7 +432,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function n(v) { v = parseFloat(v); return isFinite(v) && v > 0 ? v : 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function withIds(s) { s.sections.forEach(function (sec) { sec.rows.forEach(function (r) { r.id = "r" + (++uid); }); }); return s; }
+  function withIds(s) { s.sections.forEach(function (sec) { sec.rows.forEach(function (r) { r.id = "r" + (++uid); if (!TIPO[r.tipo]) r.tipo = guessTipo(r.label); }); }); return s; }
 
   // Ripulisce uno stato letto dal browser o dal database prima di usarlo
   function sanitize(s) {
@@ -430,6 +449,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
           r = r || {};
           return {
             label: String(r.label == null ? "" : r.label).slice(0, 200),
+            tipo: TIPO[r.tipo] ? r.tipo : guessTipo(r.label),
             rec: REC[r.rec] ? r.rec : "classe",
             qty: n(r.qty),
             base: BASE[r.base] ? r.base : "none",
@@ -449,7 +469,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   }
   function snapshot() {
     return { params: state.params, sections: state.sections.map(function (sec) {
-      return { name: sec.name, rows: sec.rows.map(function (r) { return { label: r.label, rec: r.rec, qty: r.qty, base: r.base, cost: r.cost }; }) };
+      return { name: sec.name, rows: sec.rows.map(function (r) { return { label: r.label, tipo: r.tipo, rec: r.rec, qty: r.qty, base: r.base, cost: r.cost }; }) };
     }) };
   }
   function save() {
@@ -484,10 +504,11 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   function buildTable() {
     var h = "";
     state.sections.forEach(function (sec, si) {
-      h += '<tr class="sec"><th colspan="7"><span class="sw" style="background:' + COLORS[si % COLORS.length] + '"></span>' + esc(sec.name) + "</th></tr>";
+      h += '<tr class="sec"><th colspan="8"><span class="sw" style="background:' + COLORS[si % COLORS.length] + '"></span>' + esc(sec.name) + "</th></tr>";
       sec.rows.forEach(function (r) {
         h += '<tr data-row="' + r.id + '">' +
           '<td><input type="text" id="' + r.id + '-label" data-f="label" value="' + esc(r.label) + '" aria-label="Voce"></td>' +
+          '<td><select id="' + r.id + '-tipo" data-f="tipo" aria-label="Tipo">' + options(TIPO, r.tipo) + "</select></td>" +
           '<td><select id="' + r.id + '-rec" data-f="rec" aria-label="Si ripete">' + options(REC, r.rec) + "</select></td>" +
           '<td><input type="number" id="' + r.id + '-qty" data-f="qty" min="0" step="any" value="' + r.qty + '" aria-label="Quantità"></td>' +
           '<td><select id="' + r.id + '-base" data-f="base" aria-label="Moltiplicata per">' + options(BASE, r.base) + "</select></td>" +
@@ -495,8 +516,8 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
           '<td class="tot" id="' + r.id + '-tot"></td>' +
           '<td><button type="button" class="del" data-del="' + r.id + '" aria-label="Elimina voce ' + esc(r.label) + '"><i class="ph ph-x" aria-hidden="true"></i></button></td></tr>';
       });
-      h += '<tr class="add"><td colspan="7"><button type="button" class="link" data-add="' + si + '"><i class="ph ph-plus" aria-hidden="true"></i>Aggiungi voce</button></td></tr>';
-      h += '<tr class="sub"><td colspan="5">Totale ' + esc(sec.name.toLowerCase()) + '</td><td class="tot" id="sec' + si + '-tot"></td><td></td></tr>';
+      h += '<tr class="add"><td colspan="8"><button type="button" class="link" data-add="' + si + '"><i class="ph ph-plus" aria-hidden="true"></i>Aggiungi voce</button></td></tr>';
+      h += '<tr class="sub"><td colspan="6">Totale ' + esc(sec.name.toLowerCase()) + '</td><td class="tot" id="sec' + si + '-tot"></td><td></td></tr>';
     });
     $("body").innerHTML = h;
   }
@@ -519,12 +540,13 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       "<span>Ore STEM totali <b>" + num.format(d.hTot) + "</b></span>" +
       "<span>Set di kit <b>" + num.format(d.sets) + "</b></span>";
 
-    var direct = 0, secTot = [], perClassRec = 0;
+    var direct = 0, secTot = [], perClassRec = 0, byTipo = { personale: 0, materiali: 0, altro: 0 };
     state.sections.forEach(function (sec, si) {
       var st = 0;
       sec.rows.forEach(function (r) {
         var c = rowCalc(r, d);
         st += c.tot;
+        byTipo[TIPO[r.tipo] ? r.tipo : "altro"] += c.tot;
         if (r.rec === "classe") perClassRec += c.tot / Math.max(1, d.classi);
         var cell = $(r.id + "-tot");
         if (cell) cell.innerHTML = eur.format(c.tot) + '<span class="how">' + c.how + "</span>";
@@ -534,6 +556,9 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     });
     var ind = direct * n(p.ind) / 100, tot = direct + ind;
 
+    $("fPers").textContent = eur.format(byTipo.personale);
+    $("fMat").textContent = eur.format(byTipo.materiali);
+    $("fAltro").textContent = eur.format(byTipo.altro);
     $("fDirect").textContent = eur.format(direct);
     $("fIndPct").textContent = num.format(n(p.ind));
     $("fInd").textContent = eur.format(ind);
@@ -556,7 +581,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
         '</span><span class="amt">' + eur.format(secTot[i]) + " · " + (direct ? Math.round(secTot[i] / direct * 100) : 0) + "%</span></div>";
     }).join("");
 
-    lastCalc = { d: d, direct: direct, ind: ind, tot: tot, secTot: secTot };
+    lastCalc = { d: d, direct: direct, ind: ind, tot: tot, secTot: secTot, byTipo: byTipo };
     save();
     markDirty();
   }
@@ -585,7 +610,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     var add = e.target.closest("[data-add]"), del = e.target.closest("[data-del]");
     if (add) {
       var si = +add.getAttribute("data-add");
-      var r = { id: "r" + (++uid), label: "Nuova voce", rec: "classe", qty: 1, base: "none", cost: 0 };
+      var r = { id: "r" + (++uid), label: "Nuova voce", tipo: "personale", rec: "classe", qty: 1, base: "none", cost: 0 };
       state.sections[si].rows.push(r);
       buildTable(); recalc();
       var inp = $(r.id + "-label"); if (inp) { inp.focus(); inp.select(); }
@@ -621,19 +646,22 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
 
   function tsv() {
     function it(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
-    var d = lastCalc.d, L = [["Sezione", "Voce", "Si ripete", "Quantità", "Moltiplicata per", "Costo unitario €", "Totale €", "Calcolo"].join("\t")];
+    var d = lastCalc.d, L = [["Sezione", "Voce", "Tipo", "Si ripete", "Quantità", "Moltiplicata per", "Costo unitario €", "Totale €", "Calcolo"].join("\t")];
     state.sections.forEach(function (sec, si) {
       sec.rows.forEach(function (r) {
         var c = rowCalc(r, d);
-        L.push([sec.name, r.label, REC[r.rec].l, it(n(r.qty)), BASE[r.base].l, it(n(r.cost)), it(c.tot), c.how].join("\t"));
+        L.push([sec.name, r.label, TIPO[r.tipo].l, REC[r.rec].l, it(n(r.qty)), BASE[r.base].l, it(n(r.cost)), it(c.tot), c.how].join("\t"));
       });
-      L.push(["", "Totale " + sec.name.toLowerCase(), "", "", "", "", it(lastCalc.secTot[si]), ""].join("\t"));
+      L.push(["", "Totale " + sec.name.toLowerCase(), "", "", "", "", "", it(lastCalc.secTot[si]), ""].join("\t"));
     });
-    L.push(["", "Costi diretti", "", "", "", "", it(lastCalc.direct), ""].join("\t"));
-    L.push(["", "Costi indiretti (" + num.format(n(state.params.ind)) + "%)", "", "", "", "", it(lastCalc.ind), ""].join("\t"));
-    L.push(["", "TOTALE ATTIVITÀ STEM", "", "", "", "", it(lastCalc.tot), ""].join("\t"));
+    L.push(["", "Totale personale", "", "", "", "", "", it(lastCalc.byTipo.personale), ""].join("\t"));
+    L.push(["", "Totale materiali", "", "", "", "", "", it(lastCalc.byTipo.materiali), ""].join("\t"));
+    L.push(["", "Altre spese (trasferte e altro)", "", "", "", "", "", it(lastCalc.byTipo.altro), ""].join("\t"));
+    L.push(["", "Costi diretti", "", "", "", "", "", it(lastCalc.direct), ""].join("\t"));
+    L.push(["", "Costi indiretti (" + num.format(n(state.params.ind)) + "%)", "", "", "", "", "", it(lastCalc.ind), ""].join("\t"));
+    L.push(["", "TOTALE ATTIVITÀ STEM", "", "", "", "", "", it(lastCalc.tot), ""].join("\t"));
     L.push("");
-    L.push(["Parametri", "Unità " + d.units, "Classi " + d.classi, "Studenti " + d.studenti, "Ore STEM totali " + d.hTot, "", "", ""].join("\t"));
+    L.push(["Parametri", "Unità " + d.units, "Classi " + d.classi, "Studenti " + d.studenti, "Ore STEM totali " + d.hTot, "", "", "", ""].join("\t"));
     return L.join("\n");
   }
   $("copyBtn").addEventListener("click", function () {
