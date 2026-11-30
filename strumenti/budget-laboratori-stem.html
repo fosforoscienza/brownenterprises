@@ -319,6 +319,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     <div class="pgrid">
       <div class="pf"><label for="p-units">Unità (gruppi di classi)</label><input type="number" id="p-units" data-p="units" min="1" step="1"></div>
       <div class="pf"><label for="p-cpu">Classi per unità</label><input type="number" id="p-cpu" data-p="cpu" min="1" step="1"></div>
+      <div class="pf"><label for="p-scuole">Numero scuole</label><input type="number" id="p-scuole" data-p="scuole" min="0" step="1"></div>
       <div class="pf"><label for="p-stud">Studenti per classe</label><input type="number" id="p-stud" data-p="stud" min="1" step="1"></div>
       <div class="pf"><label for="p-topic">Topic STEM</label><input type="number" id="p-topic" data-p="topic" min="1" step="1"></div>
       <div class="pf"><label for="p-incLab">Incontri di laboratorio per classe</label><input type="number" id="p-incLab" data-p="incLab" min="0" step="1"></div>
@@ -399,6 +400,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   var REC = {
     classe: { l: "per classe", u: "classi" },
     unita: { l: "per unità", u: "unità" },
+    scuola: { l: "per scuola", u: "scuole" },
     topic: { l: "per topic", u: "topic" },
     kit: { l: "per mostra", u: "mostre" },
     mese: { l: "al mese", u: "mesi" },
@@ -435,7 +437,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   var COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
 
   var DEF = {
-    params: { units: 16, cpu: 5, stud: 25, topic: 5, incLab: 8, oreLab: 2, incPeer: 2, orePeer: 2, mesi: 18, perSet: 4, ind: 8 },
+    params: { units: 16, cpu: 5, scuole: 8, stud: 25, topic: 5, incLab: 8, oreLab: 2, incPeer: 2, orePeer: 2, mesi: 18, perSet: 4, ind: 8 },
     sections: [
       { name: "Laboratori in classe", rows: [
         { label: "Esperto STEM in aula", rec: "classe", qty: 1, base: "oreLab", cost: 70 },
@@ -519,7 +521,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     var classi = units * cpu;
     var hLab = n(p.incLab) * n(p.oreLab), hPeer = n(p.incPeer) * n(p.orePeer);
     return {
-      units: units, classi: classi, studenti: classi * n(p.stud), topic: n(p.topic),
+      units: units, classi: classi, scuole: Math.round(n(p.scuole)), studenti: classi * n(p.stud), topic: n(p.topic),
       // «perSet» e «kit» sono nomi storici: oggi sono il numero di mostre e la
       // ricorrenza «per mostra» (prima: unita' servite da un set di kit)
       sets: Math.round(n(p.perSet)), mesi: n(p.mesi),
@@ -528,7 +530,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     };
   }
   function recMult(rec, d) {
-    return { classe: d.classi, unita: d.units, topic: d.topic, kit: d.sets, mese: d.mesi, una: 1 }[rec] || 0;
+    return { classe: d.classi, unita: d.units, scuola: d.scuole, topic: d.topic, kit: d.sets, mese: d.mesi, una: 1 }[rec] || 0;
   }
   function rowCalc(r, d) {
     var b = d.base[r.base] != null ? d.base[r.base] : 1;
@@ -575,6 +577,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
   function recalc() {
     var p = state.params, d = derived(p);
     $("derived").innerHTML =
+      "<span>Scuole <b>" + num.format(d.scuole) + "</b></span>" +
       "<span>Classi <b>" + num.format(d.classi) + "</b></span>" +
       "<span>Studenti <b>" + num.format(d.studenti) + "</b></span>" +
       "<span>Ore STEM per classe <b>" + num.format(d.hClass) + "</b> (" + num.format(d.hLab) + " lab + " + num.format(d.hPeer) + " peer)</span>" +
@@ -762,7 +765,7 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     L.push(["", "Costi indiretti (" + num.format(n(state.params.ind)) + "%)", "", "", "", "", "", it(lastCalc.ind), ""].join("\t"));
     L.push(["", "TOTALE ATTIVITÀ STEM", "", "", "", "", "", it(lastCalc.tot), ""].join("\t"));
     L.push("");
-    L.push(["Parametri", "Unità " + d.units, "Classi " + d.classi, "Studenti " + d.studenti, "Ore STEM totali " + d.hTot, "", "", "", ""].join("\t"));
+    L.push(["Parametri", "Unità " + d.units, "Scuole " + d.scuole, "Classi " + d.classi, "Studenti " + d.studenti, "Ore STEM totali " + d.hTot, "", "", ""].join("\t"));
     return L.join("\n");
   }
   $("copyBtn").addEventListener("click", function () {
