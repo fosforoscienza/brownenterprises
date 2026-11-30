@@ -223,9 +223,16 @@ tfoot td { font-weight: 600; border-top: 1px solid var(--border); padding-block:
 tfoot tr.gap td { height: 18px; padding: 0; border-top: 1px solid var(--border); background: rgb(0 0 0 / 0.12); }
 tfoot tr.foot-head th { border-top: 1px solid var(--border); }
 tfoot tr.foot-head + tr td { border-top: 0; }
-tfoot tr.kind td { font-weight: 500; color: var(--muted-fg); }
-tfoot tr.kind td.tot { color: var(--fg); font-weight: 600; }
-tfoot tr.kind + tr:not(.kind) td { border-top-color: var(--border-hi, var(--border)); }
+/* Personale, materiali e altre spese scompongono i costi diretti: rientrati,
+   con l'importo una colonna prima dei totali, cosi' non sembrano addendi */
+tfoot tr.kind td { border-top: 0; padding-block: 3px; font-weight: 400; font-size: 13px; color: var(--muted-fg); }
+tfoot tr.kind.last td { padding-bottom: 12px; }
+tfoot tr.kind td.lab { position: relative; padding-left: 36px; }
+tfoot tr.kind td.lab::before { content: ""; position: absolute; left: 20px; top: 0; bottom: 0; border-left: 1px solid var(--border); }
+tfoot tr.kind.last td.lab::before { bottom: 50%; }
+tfoot tr.kind td.lab::after { content: ""; position: absolute; left: 20px; top: 50%; width: 9px; border-top: 1px solid var(--border); }
+tfoot tr.kind td.part { text-align: right; white-space: nowrap; color: var(--fg); font-weight: 500; }
+tfoot tr.kind td.part .pct { color: var(--subtle-fg); font-weight: 400; margin-left: 6px; }
 tfoot tr.grand td { font-size: 16px; background: var(--card-hi); }
 tfoot tr.grand td.tot { color: var(--link); }
 
@@ -330,10 +337,10 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
             <tfoot>
               <tr class="gap" aria-hidden="true"><td colspan="8"></td></tr>
               <tr class="sec foot-head"><th colspan="8"><span class="sw" style="background:var(--link)"></span>Riepilogo</th></tr>
-              <tr class="kind"><td colspan="6">Totale personale</td><td class="tot" id="fPers"></td><td></td></tr>
-              <tr class="kind"><td colspan="6">Totale materiali</td><td class="tot" id="fMat"></td><td></td></tr>
-              <tr class="kind"><td colspan="6">Altre spese (trasferte e altro)</td><td class="tot" id="fAltro"></td><td></td></tr>
               <tr><td colspan="6">Costi diretti</td><td class="tot" id="fDirect"></td><td></td></tr>
+              <tr class="kind"><td colspan="5" class="lab">di cui personale</td><td class="part" id="fPers"></td><td></td><td></td></tr>
+              <tr class="kind"><td colspan="5" class="lab">di cui materiali</td><td class="part" id="fMat"></td><td></td><td></td></tr>
+              <tr class="kind last"><td colspan="5" class="lab">di cui altre spese (trasferte e altro)</td><td class="part" id="fAltro"></td><td></td><td></td></tr>
               <tr><td colspan="6">Costi indiretti (<span id="fIndPct"></span>%)</td><td class="tot" id="fInd"></td><td></td></tr>
               <tr class="grand"><td colspan="6">Totale attività STEM</td><td class="tot" id="fTot"></td><td></td></tr>
             </tfoot>
@@ -562,9 +569,10 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
     });
     var ind = direct * n(p.ind) / 100, tot = direct + ind;
 
-    $("fPers").textContent = eur.format(byTipo.personale);
-    $("fMat").textContent = eur.format(byTipo.materiali);
-    $("fAltro").textContent = eur.format(byTipo.altro);
+    function part(v) { return eur.format(v) + '<span class="pct">' + (direct ? Math.round(v / direct * 100) : 0) + "%</span>"; }
+    $("fPers").innerHTML = part(byTipo.personale);
+    $("fMat").innerHTML = part(byTipo.materiali);
+    $("fAltro").innerHTML = part(byTipo.altro);
     $("fDirect").textContent = eur.format(direct);
     $("fIndPct").textContent = num.format(n(p.ind));
     $("fInd").textContent = eur.format(ind);
@@ -660,10 +668,11 @@ footer { font-size: 12.5px; color: var(--subtle-fg); max-width: 80ch; }
       });
       L.push(["", "Totale " + sec.name.toLowerCase(), "", "", "", "", "", it(lastCalc.secTot[si]), ""].join("\t"));
     });
-    L.push(["", "Totale personale", "", "", "", "", "", it(lastCalc.byTipo.personale), ""].join("\t"));
-    L.push(["", "Totale materiali", "", "", "", "", "", it(lastCalc.byTipo.materiali), ""].join("\t"));
-    L.push(["", "Altre spese (trasferte e altro)", "", "", "", "", "", it(lastCalc.byTipo.altro), ""].join("\t"));
     L.push(["", "Costi diretti", "", "", "", "", "", it(lastCalc.direct), ""].join("\t"));
+    // La scomposizione va nell'ultima colonna: non deve sommarsi ai totali
+    L.push(["", "di cui personale", "", "", "", "", "", "", it(lastCalc.byTipo.personale)].join("\t"));
+    L.push(["", "di cui materiali", "", "", "", "", "", "", it(lastCalc.byTipo.materiali)].join("\t"));
+    L.push(["", "di cui altre spese (trasferte e altro)", "", "", "", "", "", "", it(lastCalc.byTipo.altro)].join("\t"));
     L.push(["", "Costi indiretti (" + num.format(n(state.params.ind)) + "%)", "", "", "", "", "", it(lastCalc.ind), ""].join("\t"));
     L.push(["", "TOTALE ATTIVITÀ STEM", "", "", "", "", "", it(lastCalc.tot), ""].join("\t"));
     L.push("");
