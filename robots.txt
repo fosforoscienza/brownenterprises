@@ -5,6 +5,7 @@ User-agent: *
 Allow: /
 Disallow: /login.html
 Disallow: /app.html
+Disallow: /preventivi.html
 Disallow: /wp-json/
 Disallow: /wp-includes/
 Disallow: /feed/
