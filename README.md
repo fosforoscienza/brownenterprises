@@ -12,9 +12,9 @@ del team, **Mario Project Manager**.
 |---|---|---|
 | Sito pubblico | `index.html`, `en/`, `product/`, `software/` | Mirror statico del vecchio sito WordPress, in italiano e inglese, installabile come PWA |
 | Area riservata | `login.html`, `app.html` | Progetti in categorie (più Personale, Preferiti e Archiviati) e schede, Archivio, Panoramica, scadenze e il calendario condiviso «Chi fa cosa» |
-| Preventivi | `preventivi.html`, `img/preventivi/` | Preventivi sulla carta intestata Brown (dal design Canva «preventivo brown»), da stampare o salvare in PDF; serve il login di Mario |
+| Preventivi | `preventivi.html`, `img/preventivi/` | Preventivi sulla carta intestata Brown (dal design Canva «preventivo brown»), salvati per tutto il team, da stampare o mandare in PDF nella cartella Drive dei preventivi; serve il login di Mario |
 | Strumenti | `strumenti/` | Pagine di lavoro raggiungibili solo col link e nascoste ai motori di ricerca, come il simulatore del budget dei laboratori STEM |
-| Funzioni | `api/` | Feed `.ics` per Apple Calendar, lettura dei calendari pubblici iCloud e riepilogo email giornaliero dei task |
+| Funzioni | `api/` | Feed `.ics` per Apple Calendar, lettura dei calendari pubblici iCloud riepilogo email giornaliero dei task e invio dei preventivi a Drive |
 | Database | `sql/` | Le modifiche allo schema Supabase, da eseguire a mano |
 | Test | `tests/` | Test delle funzioni e del calendario |
 
@@ -49,6 +49,9 @@ di `CRON_SECRET`, `BE_SUPABASE_SERVICE_KEY`, `RESEND_API_KEY` e
 `BE_DIGEST_FROM` nelle variabili d'ambiente di Vercel. `api/cal-notify`
 (la mail a chi riceve un impegno in «Chi fa cosa») usa le stesse variabili:
 la chiama il browser dopo il salvataggio e il cron ripassa ogni mattina.
+`api/preventivo-drive` ha bisogno di `BE_DRIVE_SCRIPT_URL` e
+`BE_DRIVE_SECRET`: come installare lo script di Google è scritto in cima a
+`apps-script/preventivi-drive.gs`.
 
 ## Test
 

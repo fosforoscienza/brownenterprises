@@ -27,8 +27,14 @@ del team, «Mario Project Manager».
   nella barra di Mario e solo con il login. Compone il preventivo sulla carta
   intestata del design Canva «preventivo brown» (logo e piè di pagina in
   `img/preventivi/`; i dati della società nel piè sono testo HTML) e lo
-  stampa o salva in PDF dal browser. La bozza resta nel `localStorage` del
-  browser: niente tabelle nel database.
+  stampa o salva in PDF dal browser. «Salva» lo mette nella tabella
+  `be_preventivi` (`sql/preventivi.sql`), che vede e modifica tutto il team
+  (`be_is_team`); la bozza in corso resta anche nel `localStorage`. «Invia a
+  Drive» fa un PDF nel browser (le pagine ridisegnate su canvas, quindi
+  immagini JPEG: testo non selezionabile) e lo manda ad `api/preventivo-drive`,
+  che controlla il login e lo gira all'app web di Apps Script
+  (`apps-script/preventivi-drive.gs`, da incollare a mano su
+  script.google.com) che lo salva nella cartella Drive «03 - PREVENTIVI».
 - **Strumenti di lavoro** in `strumenti/`: pagine HTML autonome, senza login,
   raggiungibili solo da chi ha il link (oggi il simulatore
   `budget-laboratori-stem.html`). Non vanno in `sitemap.xml`, `llms.txt` né
@@ -47,7 +53,9 @@ del team, «Mario Project Manager».
   (`api/cal-notify`, chiamata dal browser dopo il salvataggio e dal cron;
   codice comune in `api/_lib/mail.js`) e i suggerimenti di Google Maps per il luogo degli
   impegni (`api/places`, con la chiave `GOOGLE_MAPS_KEY` che sta solo su
-  Vercel; senza chiave l'app usa OpenStreetMap).
+  Vercel; senza chiave l'app usa OpenStreetMap) e l'invio dei preventivi a
+  Drive (`api/preventivo-drive`, con `BE_DRIVE_SCRIPT_URL` e
+  `BE_DRIVE_SECRET` su Vercel).
 
 ## Stack e vincoli
 
