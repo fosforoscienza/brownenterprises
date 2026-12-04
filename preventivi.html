@@ -156,8 +156,11 @@
     font-size:7.5pt;color:#b3b3b3;letter-spacing:0.02em;
   }
   .doc-block{padding-top:5mm}
+  /* il paragrafo successivo dello stesso testo: stacco come tra paragrafi */
+  .doc-block.doc-seg{padding-top:2.2mm}
   .doc-block p{margin:0 0 2.2mm}
-  .doc-block p:last-child{margin-bottom:0}
+  .doc-block p:last-child,.doc-block ul:last-child,.doc-block li:last-child{margin-bottom:0}
+  .doc-block p:has(+ ul){margin-bottom:1mm}
   .doc-block ul{margin:0 0 2.2mm;padding-left:6mm;list-style:none}
   /* il pallino e' testo e non ::marker, cosi' finisce anche nel PDF per Drive */
   .doc-block li{margin:0 0 0.8mm;position:relative}
@@ -469,12 +472,22 @@ function inline(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</stron
 /* Restituisce un array di pezzi HTML (paragrafi o elenchi), cosi' la
    paginazione puo' andare a capo tra un paragrafo e l'altro. */
 function paragrafi(testo){
-  var out = [], para = [], lista = [];
+  // attacca: l'elenco segue una riga di testo senza riga vuota in mezzo
+  // (es. un titoletto): restano nello stesso pezzo, cosi' il titoletto
+  // non finisce da solo in fondo al foglio.
+  var out = [], para = [], lista = [], attacca = false;
   function chiudiPara(){ if(para.length){ out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } }
-  function chiudiLista(){ if(lista.length){ out.push("<ul>" + lista.map(function(l){ return '<li><span class="dot">•</span>' + inline(l) + "</li>"; }).join("") + "</ul>"); lista = []; } }
+  function chiudiLista(){
+    if(lista.length){
+      var ul = "<ul>" + lista.map(function(l){ return '<li><span class="dot">•</span>' + inline(l) + "</li>"; }).join("") + "</ul>";
+      if(attacca && out.length) out[out.length - 1] += ul; else out.push(ul);
+      lista = [];
+    }
+    attacca = false;
+  }
   String(testo || "").split(/\r?\n/).forEach(function(riga){
     var m = /^\s*[-•*]\s+(.*)$/.exec(riga);
-    if(m){ chiudiPara(); lista.push(m[1]); }
+    if(m){ if(para.length){ chiudiPara(); attacca = true; } lista.push(m[1]); }
     else if(!riga.trim()){ chiudiPara(); chiudiLista(); }
     else { chiudiLista(); para.push(riga.trim()); }
   });
@@ -494,7 +507,7 @@ function blocchi(){
       state.oggetto.trim().split(/\r?\n/).map(inline).join("<br>") + "</div>");
   }
   paragrafi(state.intro).forEach(function(p, i){
-    b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + "</div>");
+    b.push('<div class="doc-block' + (i ? " doc-seg" : "") + '">' + p + "</div>");
   });
   state.voci.forEach(function(v){
     var pezzi = paragrafi(v.testo);
@@ -504,7 +517,7 @@ function blocchi(){
     // il prezzo resta attaccato all'ultimo paragrafo della voce
     pezzi.forEach(function(p, i){
       var ultimo = i === pezzi.length - 1;
-      b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + (ultimo ? prezzo : "") + "</div>");
+      b.push('<div class="doc-block' + (i ? " doc-seg" : "") + '">' + p + (ultimo ? prezzo : "") + "</div>");
     });
     if(!pezzi.length) b.push('<div class="doc-block">' + prezzo + "</div>");
   });
@@ -521,7 +534,7 @@ function blocchi(){
     b.push('<div class="doc-block"><div class="doc-total"><span>Corrispettivo complessivo</span><div class="doc-total-lines">' + righe + "</div></div></div>");
   }
   paragrafi(state.note).forEach(function(p, i){
-    b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + "</div>");
+    b.push('<div class="doc-block' + (i ? " doc-seg" : "") + '">' + p + "</div>");
   });
   var luogoData = [state.luogo.trim(), dataLunga(state.data)].filter(Boolean).join(", ");
   if(luogoData || state.firmatario.trim() || state.ruolo.trim()){
@@ -717,6 +730,12 @@ window.addEventListener("beforeprint", function(){
 window.addEventListener("afterprint", function(){ document.title = titoloPagina; });
 
 window.addEventListener("resize", adattaZoom);
+/* Montserrat in grassetto si scarica solo quando compare nei fogli, dopo
+   la prima impaginazione: col font vero le righe si allungano e l'ultima
+   di un foglio finiva tagliata. Si reimpagina appena un font e' pronto. */
+if(document.fonts && document.fonts.addEventListener){
+  document.fonts.addEventListener("loadingdone", aggiorna);
+}
 
 /* --- database: i preventivi del team (sql/preventivi.sql) --------------- */
 var sb = window.beClient;
