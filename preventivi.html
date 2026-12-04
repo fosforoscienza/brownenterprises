@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<title>Preventivi · Mario Project Manager</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d2125">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+  /* Preventivi su carta intestata. A sinistra il modulo (colori dell'area
+     riservata, come app.html), a destra l'anteprima dei fogli A4 con la
+     carta intestata del design Canva «preventivo brown»: logo in alto,
+     furgone e onda blu in basso (img/preventivi/). I dati della societa'
+     nel piede sono testo, non immagine, cosi' restano nitidi in stampa.
+     Il PDF si fa con la stampa del browser («Salva come PDF»). */
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,sans-serif;
+    background:#1d2125;color:#b6c2cf;font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.checking .layout{visibility:hidden}
+  button,input,textarea,select{font-family:inherit;font-size:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none !important}
+  ::selection{background:rgba(87,157,255,0.4);color:#fff}
+
+  /* --- barra in alto ---------------------------------------------------- */
+  .topbar{
+    position:sticky;top:0;z-index:10;height:44px;
+    display:flex;align-items:center;gap:14px;
+    padding:0 max(16px, env(safe-area-inset-right,0px)) 0 max(16px, env(safe-area-inset-left,0px));
+    background:#1d2125;border-bottom:1px solid #2c3338;
+  }
+  .topbar-logo{display:flex;align-items:center;gap:10px;color:#f4f5f7;font-weight:700;letter-spacing:0.2px}
+  .topbar-logo img{height:24px}
+  .topbar-sep{color:#5c6773;font-weight:400}
+  .topbar-spacer{flex:1}
+  .btn{
+    background:transparent;border:1px solid #38414b;color:#b6c2cf;
+    padding:6px 12px;border-radius:6px;
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;text-decoration:none;
+    transition:background 0.12s,color 0.12s,border-color 0.12s;
+  }
+  .btn:hover{background:#2c3338;color:#f4f5f7;border-color:#579dff}
+  .btn:focus-visible,.field input:focus-visible,.field textarea:focus-visible{outline:2px solid #579dff;outline-offset:1px}
+  .btn-primary{background:#579dff;border-color:#579dff;color:#1d2125}
+  .btn-primary:hover{background:#85b8ff;border-color:#85b8ff;color:#1d2125}
+  .btn svg{flex-shrink:0}
+  .btn-icon{padding:5px 7px}
+  .btn[disabled]{opacity:0.4;cursor:default}
+
+  /* --- impaginazione ---------------------------------------------------- */
+  .layout{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:calc(100dvh - 44px)}
+  .editor{
+    border-right:1px solid #2c3338;padding:20px 20px 60px;
+    height:calc(100dvh - 44px);overflow:auto;position:sticky;top:44px;
+  }
+  .preview{padding:28px 24px 60px;background:#161a1d;overflow:auto}
+  .sheets{display:flex;flex-direction:column;align-items:center;gap:24px}
+
+  /* --- modulo ----------------------------------------------------------- */
+  .section{margin-bottom:22px}
+  .section h2{
+    margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:0.08em;
+    text-transform:uppercase;color:#8c9bab;
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .field label{font-size:12px;font-weight:600;color:#9fadbc}
+  .field input,.field textarea{
+    width:100%;background:#22272b;border:1px solid #38414b;border-radius:6px;
+    color:#f4f5f7;padding:7px 9px;line-height:1.4;
+  }
+  .field textarea{resize:vertical;min-height:64px}
+  .field input::placeholder,.field textarea::placeholder{color:#738496}
+  .hint{font-size:12px;color:#8c9bab;line-height:1.45;margin:-2px 0 10px}
+  .hint code{background:#2c3338;padding:1px 4px;border-radius:3px;color:#dee4ea}
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;color:#b6c2cf}
+  .check input{accent-color:#579dff;width:16px;height:16px}
+
+  .item{
+    border:1px solid #38414b;border-radius:8px;padding:10px 10px 2px;margin-bottom:10px;
+    background:#1f2428;
+  }
+  .item-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .item-head strong{flex:1;font-size:12px;color:#dee4ea}
+  .item .field textarea{min-height:90px}
+  .price-field{max-width:180px}
+
+  .sum{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:10px 12px;border-radius:8px;background:#22272b;border:1px solid #38414b;
+    color:#dee4ea;font-weight:600;margin-bottom:10px;font-variant-numeric:tabular-nums;
+  }
+  .status{font-size:12px;color:#8c9bab;margin-top:6px;min-height:1.4em}
+
+  /* --- foglio A4 -------------------------------------------------------- */
+  .sheet{
+    position:relative;width:210mm;height:297mm;flex:none;
+    background:#fff;color:#1a1a1a;overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.45);
+    font-family:"Montserrat",sans-serif;font-size:9.6pt;line-height:1.45;
+    zoom:var(--zoom,1);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .sheet-logo{position:absolute;top:10mm;left:50%;transform:translateX(-50%);width:70mm}
+  .sheet-logo img{display:block;width:100%}
+  .sheet-body{position:absolute;top:27mm;left:20mm;right:20mm;height:218mm;overflow:hidden}
+  .sheet-title{
+    margin:6mm 0 0;padding-bottom:2.6mm;border-bottom:0.35mm solid #1a1a1a;
+    text-align:center;font-size:15pt;font-weight:700;letter-spacing:0.01em;line-height:1.25;
+    text-transform:uppercase;
+  }
+  .sheet-foot{position:absolute;left:0;right:0;bottom:0;height:48mm}
+  .sheet-foot img{display:block;width:100%;height:100%}
+  .sheet-company{
+    position:absolute;right:6.5mm;bottom:5.6mm;text-align:right;color:#fff;
+    font-size:7.9pt;line-height:1.38;font-weight:400;
+  }
+  .sheet-company b{font-weight:700}
+  .sheet-page{
+    position:absolute;right:4mm;bottom:52mm;
+    writing-mode:vertical-rl;transform:rotate(180deg);
+    font-size:7.5pt;color:#b3b3b3;letter-spacing:0.02em;
+  }
+  .doc-block{padding-top:5mm}
+  .doc-block p{margin:0 0 2.2mm}
+  .doc-block p:last-child{margin-bottom:0}
+  .doc-block ul{margin:0 0 2.2mm;padding-left:6mm}
+  .doc-block li{margin:0 0 0.8mm}
+  .doc-to{padding-top:6mm;margin-left:auto;width:75mm}
+  .doc-to-label{font-size:8pt;color:#666;margin-bottom:1mm}
+  .doc-subject{font-weight:700;font-size:10.4pt;line-height:1.35}
+  .doc-price{text-align:right;font-weight:700;margin-top:2mm;font-variant-numeric:tabular-nums}
+  .doc-price span{font-weight:400}
+  .doc-total{
+    margin-top:2mm;padding:2.5mm 0;border-top:0.35mm solid #1a1a1a;
+    display:flex;justify-content:space-between;align-items:baseline;gap:6mm;
+    font-weight:700;font-variant-numeric:tabular-nums;
+  }
+  .doc-total-lines{text-align:right}
+  .doc-total-lines div{white-space:nowrap}
+  .doc-total-lines .muted{font-weight:500;color:#444}
+  .doc-sign{display:flex;justify-content:space-between;align-items:flex-start;padding-top:9mm}
+  .doc-sign-name{text-align:right}
+
+  /* --- schermi stretti -------------------------------------------------- */
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .editor{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid #2c3338}
+    .preview{padding:20px 12px 40px}
+    .topbar-title{display:none}
+  }
+  @media (max-width:520px){ .topbar .btn span{display:none} .topbar-logo img{height:20px} }
+  @media (prefers-reduced-motion:reduce){ .btn{transition:none} }
+
+  /* --- stampa: solo i fogli, uno per pagina ----------------------------- */
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .topbar,.editor{display:none !important}
+    .layout{display:block;min-height:0}
+    .preview{padding:0;background:#fff;overflow:visible}
+    .sheets{display:block}
+    .sheet{zoom:1 !important;box-shadow:none;break-after:page;page-break-after:always}
+    .sheet:last-child{break-after:auto;page-break-after:auto}
+  }
+</style>
+</head>
+<body class="checking">
+
+<header class="topbar">
+  <a class="topbar-logo" href="app.html" title="Torna a Mario Project Manager" style="text-decoration:none">
+    <img src="wp-content/uploads/2023/11/logo-brown-enterpises-sito-04.svg" alt="Brown">
+    <span class="topbar-title">Mario Project Manager <span class="topbar-sep">/</span> Preventivi</span>
+  </a>
+  <div class="topbar-spacer"></div>
+  <a class="btn" href="app.html" aria-label="Torna a Mario">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    <span>Torna a Mario</span>
+  </a>
+  <button class="btn btn-primary" id="print-btn" type="button" aria-label="Stampa o salva PDF">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    <span>Stampa o salva PDF</span>
+  </button>
+</header>
+
+<div class="layout">
+  <form class="editor" id="form" autocomplete="off" onsubmit="return false">
+    <div class="section">
+      <h2>Intestazione</h2>
+      <div class="row">
+        <div class="field">
+          <label for="f-cliente">Cliente</label>
+          <input id="f-cliente" name="cliente" placeholder="es. DIMA">
+        </div>
+        <div class="field">
+          <label for="f-data">Data</label>
+          <input id="f-data" name="data" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-titolo">Titolo del foglio</label>
+        <input id="f-titolo" name="titolo" placeholder="">
+      </div>
+      <p class="hint">Vuoto: «Preventivo», il cliente e la data.</p>
+      <div class="field">
+        <label for="f-destinatario">Destinatario (facoltativo)</label>
+        <textarea id="f-destinatario" name="destinatario" rows="3" placeholder="Ragione sociale&#10;Indirizzo&#10;CAP Città (PR)"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Testo</h2>
+      <div class="field">
+        <label for="f-oggetto">Oggetto del preventivo</label>
+        <textarea id="f-oggetto" name="oggetto" rows="2" placeholder="es. Realizzazione evento divulgativo progetto CORNERSTONE"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-intro">Introduzione</label>
+        <textarea id="f-intro" name="intro" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Voci</h2>
+      <p class="hint">Nel testo: <code>**parola**</code> per il grassetto, una riga che inizia con <code>- </code> per un elenco puntato.</p>
+      <div id="items"></div>
+      <button class="btn" id="add-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Aggiungi voce</span>
+      </button>
+    </div>
+
+    <div class="section">
+      <h2>Totale</h2>
+      <div class="sum"><span>Imponibile</span><span id="sum-value">€ 0,00</span></div>
+      <label class="check"><input type="checkbox" id="f-totale" name="mostraTotale"> Mostra il totale nel preventivo</label>
+      <label class="check"><input type="checkbox" id="f-iva" name="mostraIva"> Calcola l'IVA</label>
+      <div class="field price-field" id="iva-rate-field">
+        <label for="f-aliquota">Aliquota IVA (%)</label>
+        <input id="f-aliquota" name="aliquota" type="number" min="0" max="100" step="1" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Chiusura</h2>
+      <div class="field">
+        <label for="f-note">Note e condizioni</label>
+        <textarea id="f-note" name="note" rows="5" placeholder="Esclusioni, tempi, modalità di pagamento, validità dell'offerta…"></textarea>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="f-luogo">Luogo</label>
+          <input id="f-luogo" name="luogo">
+        </div>
+        <div class="field">
+          <label for="f-firmatario">Firmatario</label>
+          <input id="f-firmatario" name="firmatario">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-ruolo">Ruolo del firmatario</label>
+        <input id="f-ruolo" name="ruolo">
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="btn" id="reset-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Nuovo preventivo</span>
+      </button>
+      <p class="status" id="status" role="status">La bozza si salva da sola in questo browser.</p>
+    </div>
+  </form>
+
+  <main class="preview" aria-label="Anteprima del preventivo">
+    <div class="sheets" id="sheets"></div>
+  </main>
+</div>
+
+<script src="vendor/supabase-js.min.js"></script>
+<script src="js/be-config.js"></script>
+<script>
+"use strict";
+
+var STORE_KEY = "be-preventivo-bozza";
+var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+
+function oggiISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+function nuovaBozza(){
+  return {
+    cliente: "",
+    data: oggiISO(),
+    titolo: "",
+    destinatario: "",
+    oggetto: "",
+    intro: "Come da vostra richiesta siamo qua a proporre il nostro migliore prezzo per quanto richiesto.",
+    voci: [{ testo: "", importo: "" }],
+    mostraTotale: true,
+    mostraIva: false,
+    aliquota: 22,
+    note: "",
+    luogo: "Senigallia",
+    firmatario: "Mattia Crivellini",
+    ruolo: "Legale Rappresentante"
+  };
+}
+
+var state = carica();
+
+function carica(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return nuovaBozza();
+    var s = JSON.parse(raw);
+    var base = nuovaBozza();
+    Object.keys(base).forEach(function(k){ if(s[k] === undefined) s[k] = base[k]; });
+    if(!Array.isArray(s.voci) || !s.voci.length) s.voci = base.voci;
+    return s;
+  } catch(e){ return nuovaBozza(); }
+}
+
+var saveTimer = null;
+function salva(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      setStatus("Bozza salvata in questo browser.");
+    } catch(e){
+      setStatus("Non riesco a salvare la bozza in questo browser.");
+    }
+  }, 400);
+}
+function setStatus(t){ document.getElementById("status").textContent = t; }
+
+/* --- numeri e date ---------------------------------------------------- */
+function parseImporto(v){
+  if(typeof v === "number") return v;
+  var s = String(v || "").replace(/[€\s]/g, "");
+  if(!s) return NaN;
+  // 3.250,50 -> 3250.50 ; 3250.5 -> 3250.5 ; 3.250 -> 3250
+  if(s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  var n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+/* A mano e non con Intl: in it-IT Intl non mette il punto delle migliaia
+   sotto i 10.000 («3250,00»), mentre nei preventivi si scrive «3.250,00». */
+function euro(n){
+  var neg = n < 0, p = Math.abs(n).toFixed(2).split(".");
+  return (neg ? "- " : "") + "€ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + p[1];
+}
+
+function dataBreve(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? m[3] + "." + m[2] + "." + m[1] : "";
+}
+function dataLunga(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? Number(m[3]) + " " + MESI[Number(m[2]) - 1] + " " + m[1] : "";
+}
+function titoloAuto(){
+  var parti = ["Preventivo"];
+  if(state.cliente.trim()) parti.push(state.cliente.trim());
+  var t = parti.join(" ");
+  var d = dataBreve(state.data);
+  return d ? t + " | " + d : t;
+}
+
+/* --- testo: escape + **grassetto** + elenchi -------------------------- */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function inline(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); }
+
+/* Restituisce un array di pezzi HTML (paragrafi o elenchi), cosi' la
+   paginazione puo' andare a capo tra un paragrafo e l'altro. */
+function paragrafi(testo){
+  var out = [], para = [], lista = [];
+  function chiudiPara(){ if(para.length){ out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } }
+  function chiudiLista(){ if(lista.length){ out.push("<ul>" + lista.map(function(l){ return "<li>" + inline(l) + "</li>"; }).join("") + "</ul>"); lista = []; } }
+  String(testo || "").split(/\r?\n/).forEach(function(riga){
+    var m = /^\s*[-•*]\s+(.*)$/.exec(riga);
+    if(m){ chiudiPara(); lista.push(m[1]); }
+    else if(!riga.trim()){ chiudiPara(); chiudiLista(); }
+    else { chiudiLista(); para.push(riga.trim()); }
+  });
+  chiudiPara(); chiudiLista();
+  return out;
+}
+
+/* --- blocchi del documento -------------------------------------------- */
+function blocchi(){
+  var b = [];
+  if(state.destinatario.trim()){
+    b.push('<div class="doc-to"><div class="doc-to-label">Spett.le</div>' +
+      state.destinatario.trim().split(/\r?\n/).map(inline).join("<br>") + "</div>");
+  }
+  if(state.oggetto.trim()){
+    b.push('<div class="doc-block doc-subject">Oggetto del preventivo:<br>' +
+      state.oggetto.trim().split(/\r?\n/).map(inline).join("<br>") + "</div>");
+  }
+  paragrafi(state.intro).forEach(function(p, i){
+    b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + "</div>");
+  });
+  state.voci.forEach(function(v){
+    var pezzi = paragrafi(v.testo);
+    var n = parseImporto(v.importo);
+    if(!pezzi.length && isNaN(n)) return;
+    var prezzo = isNaN(n) ? "" : '<div class="doc-price">' + euro(n) + " <span>+ IVA</span></div>";
+    // il prezzo resta attaccato all'ultimo paragrafo della voce
+    pezzi.forEach(function(p, i){
+      var ultimo = i === pezzi.length - 1;
+      b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + (ultimo ? prezzo : "") + "</div>");
+    });
+    if(!pezzi.length) b.push('<div class="doc-block">' + prezzo + "</div>");
+  });
+  var tot = totale();
+  if(state.mostraTotale && tot.voci > 0){
+    var righe;
+    if(state.mostraIva){
+      righe = '<div class="muted">Imponibile ' + euro(tot.imponibile) + "</div>" +
+        '<div class="muted">IVA ' + esc(formatAliquota()) + "% " + euro(tot.iva) + "</div>" +
+        "<div>Totale " + euro(tot.imponibile + tot.iva) + "</div>";
+    } else {
+      righe = "<div>" + euro(tot.imponibile) + " + IVA</div>";
+    }
+    b.push('<div class="doc-block"><div class="doc-total"><span>Corrispettivo complessivo</span><div class="doc-total-lines">' + righe + "</div></div></div>");
+  }
+  paragrafi(state.note).forEach(function(p, i){
+    b.push('<div class="doc-block"' + (i ? ' style="padding-top:0"' : "") + ">" + p + "</div>");
+  });
+  var luogoData = [state.luogo.trim(), dataLunga(state.data)].filter(Boolean).join(", ");
+  if(luogoData || state.firmatario.trim() || state.ruolo.trim()){
+    b.push('<div class="doc-sign"><div>' + esc(luogoData) + '</div><div class="doc-sign-name">' +
+      esc(state.firmatario.trim()) + (state.ruolo.trim() ? "<br>" + esc(state.ruolo.trim()) : "") + "</div></div>");
+  }
+  return b;
+}
+
+function formatAliquota(){
+  var a = parseImporto(state.aliquota);
+  return isNaN(a) ? "0" : String(a).replace(".", ",");
+}
+
+function totale(){
+  var imp = 0, conta = 0;
+  state.voci.forEach(function(v){
+    var n = parseImporto(v.importo);
+    if(!isNaN(n)){ imp += n; conta++; }
+  });
+  var a = parseImporto(state.aliquota);
+  var iva = isNaN(a) ? 0 : Math.round(imp * a) / 100;
+  return { imponibile: imp, iva: iva, voci: conta };
+}
+
+/* --- fogli ------------------------------------------------------------- */
+var COMPANY_HTML =
+  "<b>Brown Enterprises Srl Semplificata</b><br>" +
+  "Via Fattori 10 • 60019 • Senigallia (AN)<br>" +
+  "<b>www.brownenterprises.it</b><br>" +
+  "brownsrls@pec.it • info@brownenterprises.it<br>" +
+  "<b>Partita IVA</b> 02870950421 • <b>Codice Destinatario</b> M5UXCR1";
+
+function nuovoFoglio(primo){
+  var s = document.createElement("section");
+  s.className = "sheet";
+  s.innerHTML =
+    '<div class="sheet-logo"><img src="img/preventivi/logo-nero.svg" alt="Brown Enterprises · 24 HR Scientific Services"></div>' +
+    '<div class="sheet-body"></div>' +
+    '<div class="sheet-page"></div>' +
+    '<div class="sheet-foot"><img src="img/preventivi/carta-intestata-piede.jpg" alt=""><div class="sheet-company">' + COMPANY_HTML + "</div></div>";
+  if(primo){
+    var h = document.createElement("h1");
+    h.className = "sheet-title";
+    h.textContent = state.titolo.trim() || titoloAuto();
+    s.querySelector(".sheet-body").appendChild(h);
+  }
+  return s;
+}
+
+function impagina(){
+  var cont = document.getElementById("sheets");
+  cont.innerHTML = "";
+  var foglio = nuovoFoglio(true);
+  cont.appendChild(foglio);
+  var corpo = foglio.querySelector(".sheet-body");
+  var tmp = document.createElement("div");
+  blocchi().forEach(function(html){
+    tmp.innerHTML = html;
+    var el = tmp.firstChild;
+    corpo.appendChild(el);
+    if(corpo.scrollHeight > corpo.clientHeight + 1 && corpo.children.length > 1){
+      corpo.removeChild(el);
+      foglio = nuovoFoglio(false);
+      cont.appendChild(foglio);
+      corpo = foglio.querySelector(".sheet-body");
+      el.style.paddingTop = "0";
+      corpo.appendChild(el);
+    }
+  });
+  var fogli = cont.querySelectorAll(".sheet");
+  for(var i = 0; i < fogli.length; i++){
+    fogli[i].querySelector(".sheet-page").textContent = "Pagina " + (i + 1) + "/" + fogli.length;
+  }
+  adattaZoom();
+}
+
+/* L'anteprima scala i fogli per stare nella colonna; in stampa zoom torna 1. */
+function adattaZoom(){
+  var prev = document.querySelector(".preview");
+  var mm = 210 * 96 / 25.4;
+  var z = Math.min(1, (prev.clientWidth - 48) / mm);
+  document.getElementById("sheets").style.setProperty("--zoom", Math.max(0.3, z).toFixed(3));
+}
+
+/* setTimeout e non requestAnimationFrame: in una scheda in secondo piano
+   rAF non parte e l'anteprima restava vuota. */
+var frame = 0;
+function aggiorna(){
+  clearTimeout(frame);
+  frame = setTimeout(function(){
+    document.getElementById("sum-value").textContent = euro(totale().imponibile);
+    document.getElementById("f-titolo").placeholder = titoloAuto();
+    document.getElementById("iva-rate-field").hidden = !state.mostraIva;
+    impagina();
+  }, 30);
+}
+
+/* --- modulo ------------------------------------------------------------ */
+var CAMPI = ["cliente","data","titolo","destinatario","oggetto","intro","note","luogo","firmatario","ruolo","aliquota"];
+
+function riempiModulo(){
+  CAMPI.forEach(function(k){ document.getElementById("f-" + k).value = state[k]; });
+  document.getElementById("f-totale").checked = !!state.mostraTotale;
+  document.getElementById("f-iva").checked = !!state.mostraIva;
+  disegnaVoci();
+}
+
+function disegnaVoci(){
+  var box = document.getElementById("items");
+  box.innerHTML = "";
+  state.voci.forEach(function(v, i){
+    var d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML =
+      '<div class="item-head"><strong>Voce ' + (i + 1) + "</strong>" +
+      '<button type="button" class="btn btn-icon" data-act="su" title="Sposta su" aria-label="Sposta su la voce ' + (i + 1) + '"' + (i === 0 ? " disabled" : "") + '><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>' +
+      '<button type="button" class="btn btn-icon" data-act="giu" title="Sposta giù" aria-label="Sposta giù la voce ' + (i + 1) + '"' + (i === state.voci.length - 1 ? " disabled" : "") + '><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>' +
+      '<button type="button" class="btn btn-icon" data-act="via" title="Elimina la voce" aria-label="Elimina la voce ' + (i + 1) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' +
+      "</div>" +
+      '<div class="field"><label for="voce-t-' + i + '">Descrizione</label><textarea id="voce-t-' + i + '" data-k="testo" rows="4"></textarea></div>' +
+      '<div class="field price-field"><label for="voce-p-' + i + '">Importo in € (+ IVA)</label><input id="voce-p-' + i + '" data-k="importo" inputmode="decimal" placeholder="es. 1.800"></div>';
+    d.querySelector("textarea").value = v.testo;
+    d.querySelector("input").value = v.importo;
+    d.addEventListener("input", function(e){
+      var k = e.target.getAttribute("data-k");
+      if(!k) return;
+      state.voci[i][k] = e.target.value;
+      salva(); aggiorna();
+    });
+    d.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-act]");
+      if(!b || b.disabled) return;
+      var act = b.getAttribute("data-act");
+      if(act === "via"){
+        if((v.testo.trim() || String(v.importo).trim()) && !confirm("Eliminare la voce " + (i + 1) + "?")) return;
+        state.voci.splice(i, 1);
+        if(!state.voci.length) state.voci.push({ testo: "", importo: "" });
+      } else {
+        var j = act === "su" ? i - 1 : i + 1;
+        var t = state.voci[i]; state.voci[i] = state.voci[j]; state.voci[j] = t;
+      }
+      disegnaVoci(); salva(); aggiorna();
+    });
+    box.appendChild(d);
+  });
+}
+
+CAMPI.forEach(function(k){
+  document.getElementById("f-" + k).addEventListener("input", function(e){
+    state[k] = e.target.value;
+    salva(); aggiorna();
+  });
+});
+document.getElementById("f-totale").addEventListener("change", function(e){ state.mostraTotale = e.target.checked; salva(); aggiorna(); });
+document.getElementById("f-iva").addEventListener("change", function(e){ state.mostraIva = e.target.checked; salva(); aggiorna(); });
+
+document.getElementById("add-item").addEventListener("click", function(){
+  state.voci.push({ testo: "", importo: "" });
+  disegnaVoci(); salva(); aggiorna();
+  var aree = document.querySelectorAll("#items textarea");
+  aree[aree.length - 1].focus();
+});
+
+document.getElementById("reset-btn").addEventListener("click", function(){
+  if(!confirm("Iniziare un nuovo preventivo? La bozza attuale verrà cancellata da questo browser.")) return;
+  state = nuovaBozza();
+  riempiModulo(); salva(); aggiorna();
+});
+
+/* Il titolo della pagina diventa il nome proposto per il PDF. */
+document.getElementById("print-btn").addEventListener("click", function(){ window.print(); });
+var titoloPagina = document.title;
+window.addEventListener("beforeprint", function(){
+  document.title = (state.titolo.trim() || titoloAuto()).replace(/[|/\\:]+/g, " ").replace(/\s+/g, " ").trim();
+});
+window.addEventListener("afterprint", function(){ document.title = titoloPagina; });
+
+window.addEventListener("resize", adattaZoom);
+
+/* --- accesso: solo chi e' entrato in Mario ----------------------------- */
+function isNetworkError(err){
+  return !!err && /fetch|network|load failed/i.test(String(err.message || err));
+}
+(async function(){
+  try {
+    var res = await window.beClient.auth.getSession();
+    var session = res.data && res.data.session;
+    if(!session && !isNetworkError(res.error)){
+      window.location.replace("login.html");
+      return;
+    }
+  } catch(e){ /* offline: si lavora lo stesso sulla bozza locale */ }
+  document.body.classList.remove("checking");
+  riempiModulo();
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  aggiorna();
+})();
+</script>
+</body>
+</html>

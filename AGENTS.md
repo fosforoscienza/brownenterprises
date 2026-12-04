@@ -23,6 +23,12 @@ del team, «Mario Project Manager».
   (codingfactory.fosforoscienza.it).
   Alessandro è il coordinatore (`be_profiles.coordinator`): vede i progetti
   nuovi del team e può eliminarli.
+- **Preventivi**: `preventivi.html`, raggiungibile dal pulsante «Preventivi»
+  nella barra di Mario e solo con il login. Compone il preventivo sulla carta
+  intestata del design Canva «preventivo brown» (logo e piè di pagina in
+  `img/preventivi/`; i dati della società nel piè sono testo HTML) e lo
+  stampa o salva in PDF dal browser. La bozza resta nel `localStorage` del
+  browser: niente tabelle nel database.
 - **Strumenti di lavoro** in `strumenti/`: pagine HTML autonome, senza login,
   raggiungibili solo da chi ha il link (oggi il simulatore
   `budget-laboratori-stem.html`). Non vanno in `sitemap.xml`, `llms.txt` né
