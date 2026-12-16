@@ -41,8 +41,8 @@ del team, «Mario Project Manager».
   confronto delle graduatorie 2025 e 2026 dei festival multidisciplinari
   della Regione Marche con i dati scritti nella pagina;
   `ripartizione-millesimi.html`, che divide una spesa condominiale per
-  millesimi: i nominativi non stanno nel file, perché il repository è
-  pubblico, ma nel `localStorage` e nel link dopo il `#`). Non vanno in
+  millesimi, con la tabella di partenza scritta nella pagina e le modifiche
+  nel `localStorage` e nel link dopo il `#`). Non vanno in
   `sitemap.xml`, `llms.txt` né
   IndexNow, non hanno la gemella in `en/` e `vercel.json` le esclude dai
   motori di ricerca con `X-Robots-Tag`. Il simulatore salva gli scenari

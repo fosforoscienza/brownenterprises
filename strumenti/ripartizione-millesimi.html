@@ -15,10 +15,10 @@
 /* Ripartizione di una spesa per millesimi. Stesso tema glass del
    simulatore «Budget laboratori STEM» (strumenti/budget-laboratori-stem.html).
    Si scrive l'importo e la pagina calcola la quota di ogni unita'.
-   I nominativi NON stanno in questo file (il repository e' pubblico): si
-   scrivono in pagina, restano nel localStorage del browser e viaggiano
-   solo dentro il link «Copia link», nella parte dopo il # (che il browser
-   non manda al server).
+   La tabella di partenza (con i nominativi, come nel riparto
+   dell'amministratore) e' scritta qui sotto in BASE. Le modifiche fatte in
+   pagina restano nel localStorage del browser e viaggiano nel link
+   «Copia link», nella parte dopo il #.
    Arrotondamento: al centesimo col metodo dei resti piu' grandi, cosi' la
    somma delle quote e' sempre uguale all'importo. */
 :root {
@@ -310,30 +310,30 @@ tfoot td.label { color: var(--muted-fg); }
 <script>
 "use strict";
 
-var STORE_KEY = "be-ripartizione-millesimi";
+var STORE_KEY = "be-ripartizione-millesimi-2";
 
-/* Tabella di partenza: Condominio Via Fattori 8/10, Palazzina 001 Scala A.
-   Senza nominativi: vedi il commento in cima al file. */
+/* Tabella di partenza: Condominio Via Fattori 8/10, Palazzina 001 Scala A,
+   dal riparto della voce straordinaria. */
 var BASE = {
   titolo: "Condominio Via Fattori 8/10",
   voce: "Spese straordinarie · Palazzina 001 Scala A",
   importo: "76.375,00",
   righe: [
-    ["001.A.01MAGA", "Pro", "", "86,231"],
-    ["001.A.01MAGB", "Pro", "", "38,577"],
-    ["001.A.01MAGC", "Pro", "", "141,376"],
-    ["001.A.01MAGD", "Pro", "", "139,828"],
-    ["001.A.01MAGE", "Pro", "", "65,162"],
-    ["001.A.01MAGF", "Pro", "", "45,957"],
-    ["001.A.02MAG",  "Pro", "", "60,775"],
-    ["001.A.03MAGA", "Pro", "", "101,059"],
-    ["001.A.03MAGB", "Pro", "", "50,529"],
-    ["001.A.03MAGC", "Pro", "", "50,530"],
-    ["001.A.04MAG",  "Pro", "", "35,193"],
-    ["001.A.05MAG",  "Pro", "", "30,541"],
-    ["001.A.06MAG",  "Pro", "", "80,752"],
-    ["001.A.07MAG",  "Pro", "", "28,394"],
-    ["001.A.08MAG",  "Pro", "", "45,096"]
+    ["001.A.01MAGA", "Pro", "MACRO SNC DI CRIVELLINI & C.", "86,231"],
+    ["001.A.01MAGB", "Pro", "MACRO SNC DI CRIVELLINI & C.", "38,577"],
+    ["001.A.01MAGC", "Pro", "MACRO SNC DI CRIVELLINI & C.", "141,376"],
+    ["001.A.01MAGD", "Pro", "MACRO SNC DI CRIVELLINI & C.", "139,828"],
+    ["001.A.01MAGE", "Pro", "MACRO SNC DI CRIVELLINI & C.", "65,162"],
+    ["001.A.01MAGF", "Pro", "MACRO SNC DI CRIVELLINI & C.", "45,957"],
+    ["001.A.02MAG",  "Pro", "MANIZZA LUCIANO", "60,775"],
+    ["001.A.03MAGA", "Pro", "GIACCOLI PATRIZIA - ANNA", "101,059"],
+    ["001.A.03MAGB", "Pro", "GIACCOLI PATRIZIA - ANNA", "50,529"],
+    ["001.A.03MAGC", "Pro", "FRONZI IVAN", "50,530"],
+    ["001.A.04MAG",  "Pro", "CARDINALI FILIPPO", "35,193"],
+    ["001.A.05MAG",  "Pro", "FRIGOGEL SRL", "30,541"],
+    ["001.A.06MAG",  "Pro", "C-SERVICE IMMOBILIARE SRL", "80,752"],
+    ["001.A.07MAG",  "Pro", "C-SERVICE IMMOBILIARE SRL", "28,394"],
+    ["001.A.08MAG",  "Pro", "C-SERVICE IMMOBILIARE SRL", "45,096"]
   ]
 };
 
@@ -636,7 +636,7 @@ $("csv").addEventListener("click", function(){
 $("stampa").addEventListener("click", function(){ window.print(); });
 
 $("ripristina").addEventListener("click", function(){
-  if(!confirm("Tornare alla tabella di partenza? Nominativi e modifiche di questo browser si perdono.")) return;
+  if(!confirm("Tornare alla tabella di partenza? Le modifiche fatte in questo browser si perdono.")) return;
   stato = copia(BASE);
   salva();
   riempi();
