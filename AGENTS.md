@@ -37,7 +37,10 @@ del team, «Mario Project Manager».
   script.google.com) che lo salva nella cartella Drive «03 - PREVENTIVI».
 - **Strumenti di lavoro** in `strumenti/`: pagine HTML autonome, senza login,
   raggiungibili solo da chi ha il link (oggi il simulatore
-  `budget-laboratori-stem.html`). Non vanno in `sitemap.xml`, `llms.txt` né
+  `budget-laboratori-stem.html` e `ripartizione-millesimi.html`, che divide
+  una spesa condominiale per millesimi: i nominativi non stanno nel file,
+  perché il repository è pubblico, ma nel `localStorage` e nel link dopo il
+  `#`). Non vanno in `sitemap.xml`, `llms.txt` né
   IndexNow, non hanno la gemella in `en/` e `vercel.json` le esclude dai
   motori di ricerca con `X-Robots-Tag`. Il simulatore salva gli scenari
   nella tabella `be_stem_scenari` (`sql/budget_stem_scenari.sql`): chiunque

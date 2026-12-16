@@ -13,7 +13,7 @@ del team, **Mario Project Manager**.
 | Sito pubblico | `index.html`, `en/`, `product/`, `software/` | Mirror statico del vecchio sito WordPress, in italiano e inglese, installabile come PWA |
 | Area riservata | `login.html`, `app.html` | Progetti in categorie (più Personale, Preferiti e Archiviati) e schede, Archivio, Panoramica, scadenze e il calendario condiviso «Chi fa cosa» |
 | Preventivi | `preventivi.html`, `img/preventivi/` | Preventivi sulla carta intestata Brown (dal design Canva «preventivo brown»), salvati per tutto il team, da stampare o mandare in PDF nella cartella Drive dei preventivi; serve il login di Mario |
-| Strumenti | `strumenti/` | Pagine di lavoro raggiungibili solo col link e nascoste ai motori di ricerca, come il simulatore del budget dei laboratori STEM |
+| Strumenti | `strumenti/` | Pagine di lavoro raggiungibili solo col link e nascoste ai motori di ricerca, come il simulatore del budget dei laboratori STEM e la ripartizione delle spese per millesimi |
 | Funzioni | `api/` | Feed `.ics` per Apple Calendar, lettura dei calendari pubblici iCloud riepilogo email giornaliero dei task e invio dei preventivi a Drive |
 | Database | `sql/` | Le modifiche allo schema Supabase, da eseguire a mano |
 | Test | `tests/` | Test delle funzioni e del calendario |
