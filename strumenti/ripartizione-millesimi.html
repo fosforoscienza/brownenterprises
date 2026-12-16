@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#082f49">
+<meta name="description" content="Ripartizione di una spesa condominiale per millesimi.">
+<link rel="icon" href="/favicon.ico">
+<title>Ripartizione per millesimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Ripartizione di una spesa per millesimi. Stesso tema glass del
+   simulatore «Budget laboratori STEM» (strumenti/budget-laboratori-stem.html).
+   Si scrive l'importo e la pagina calcola la quota di ogni unita'.
+   I nominativi NON stanno in questo file (il repository e' pubblico): si
+   scrivono in pagina, restano nel localStorage del browser e viaggiano
+   solo dentro il link «Copia link», nella parte dopo il # (che il browser
+   non manda al server).
+   Arrotondamento: al centesimo col metodo dei resti piu' grandi, cosi' la
+   somma delle quote e' sempre uguale all'importo. */
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --fg: #ffffff;
+  --muted-fg: #e2e8f0;
+  --subtle-fg: #cbd5e1;
+  --card: rgb(255 255 255 / 0.06);
+  --card-hi: rgb(255 255 255 / 0.09);
+  --hover: rgb(255 255 255 / 0.10);
+  --field: rgb(255 255 255 / 0.05);
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.22);
+  --popover: rgb(8 47 73 / 0.96);
+  --primary: hsl(200 98% 35%);
+  --primary-hover: hsl(200 98% 30%);
+  --link: #7dd3fc;
+  --warning: #fcd34d;
+  --warning-bg: rgb(252 211 77 / 0.14);
+  --danger: #fecaca;
+  --s1: #38bdf8;
+  --s3: #fb923c;
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --card: #12324b; --card-hi: #163a55; --hover: #1d4562;
+    --field: #0f2c43; --border: #2c5470; --input: #4a7190; --popover: #082f49;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font); font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  position: relative; isolation: isolate;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 40rem at 100% 0%, rgb(14 165 233 / 0.12), transparent 70%),
+    radial-gradient(40rem 40rem at 0% 100%, rgb(249 115 22 / 0.10), transparent 70%),
+    linear-gradient(135deg, #082f49 0%, #0c4a6e 50%, #0f172a 100%);
+}
+[hidden] { display: none !important; }
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 15px; line-height: 1.3; }
+p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--popover); border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.topbar-in {
+  max-width: 1400px; margin: 0 auto; height: 44px;
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.crumb { color: var(--muted-fg); }
+.crumb-sep { color: var(--subtle-fg); opacity: .6; }
+.topbar-in strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wrap {
+  max-width: 1400px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+  display: grid; gap: 20px;
+}
+.wrap > * { min-width: 0; }
+
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.note { font-size: 12.5px; color: var(--subtle-fg); }
+
+/* Intestazione: titolo e voce si modificano in pagina */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: 20px; align-items: end; }
+.head > * { min-width: 0; }
+@media (max-width: 799px) { .head { grid-template-columns: minmax(0, 1fr); } }
+.title-in, .voce-in {
+  width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px;
+  padding: 2px 6px; margin-left: -7px;
+}
+.title-in { font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.voce-in { color: var(--muted-fg); font-size: 15px; }
+.title-in:hover, .voce-in:hover { border-color: var(--border); }
+.title-in:focus, .voce-in:focus { outline: none; border-color: var(--link); background: var(--field); }
+
+.amount { display: grid; gap: 6px; }
+.amount label { font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
+.amount-box {
+  display: flex; align-items: center; gap: 8px;
+  background: rgb(56 189 248 / 0.10); border: 1px solid rgb(125 211 252 / 0.55);
+  border-radius: 12px; padding: 8px 14px;
+}
+.amount-box span { font-size: 24px; font-weight: 600; color: var(--link); }
+.amount-box input {
+  flex: 1; width: 100%; min-width: 0; border: 0; background: transparent; outline: none;
+  font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; text-align: right;
+}
+.amount-box:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px rgb(125 211 252 / 0.25); }
+.amount-box.bad { border-color: var(--warning); }
+
+/* Numeri in alto */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 799px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { display: grid; gap: 2px; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); min-width: 0; }
+.kpi .k { font-size: 12px; font-weight: 500; color: var(--muted-fg); }
+.kpi .v { font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .s { font-size: 12px; color: var(--subtle-fg); }
+.kpi.warn { border-color: var(--warning); background: var(--warning-bg); }
+.kpi.warn .v, .kpi.warn .s { color: var(--warning); }
+
+.duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+@media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* Pulsanti */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  background: var(--card-hi); border: 1px solid var(--input);
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: background 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.btn:hover { background: var(--hover); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.btn.primary { background: var(--primary); border-color: var(--primary); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.icon-btn {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px;
+  background: transparent; border: 1px solid transparent; cursor: pointer; color: var(--subtle-fg);
+}
+.icon-btn:hover { background: var(--hover); color: var(--danger); border-color: var(--border); }
+.icon-btn:focus-visible { outline: 2px solid var(--link); }
+
+/* Tabella delle unita' */
+.table-scroll { overflow-x: auto; margin-inline: -18px; padding-inline: 18px; }
+table { width: 100%; border-collapse: collapse; min-width: 720px; }
+th, td { padding: 4px 6px; text-align: left; vertical-align: middle; }
+th { font-size: 11.5px; font-weight: 600; color: var(--subtle-fg); text-transform: uppercase; letter-spacing: 0.05em; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+tbody tr { border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+tbody tr:hover { background: rgb(255 255 255 / 0.03); }
+th.num, td.num { text-align: right; }
+td.q { font-weight: 700; white-space: nowrap; }
+td.p { color: var(--subtle-fg); white-space: nowrap; font-size: 13px; }
+td input {
+  width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px;
+  padding: 5px 7px;
+}
+td input:hover { border-color: var(--border); background: var(--field); }
+td input:focus { outline: none; border-color: var(--link); background: var(--field); }
+td input::placeholder { color: rgb(203 213 225 / 0.55); font-style: italic; }
+td input.num { text-align: right; }
+td input[aria-invalid="true"] { border-color: var(--warning); color: var(--warning); }
+.c-cod { width: 150px; } .c-tipo { width: 70px; } .c-mill { width: 120px; }
+.c-perc { width: 80px; } .c-quota { width: 130px; } .c-del { width: 40px; }
+tfoot td { padding-top: 10px; font-weight: 700; border-top: 1px solid var(--border); }
+tfoot td.label { color: var(--muted-fg); }
+
+/* Riepilogo per nominativo */
+.groups { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.group { display: grid; gap: 4px; }
+.group-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.group-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-name.anon { color: var(--subtle-fg); font-style: italic; font-weight: 500; }
+.group-amt { font-weight: 700; white-space: nowrap; }
+.group-meta { font-size: 12px; color: var(--subtle-fg); }
+.bar { height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--s1), var(--link)); transform-origin: left; transition: width 320ms var(--ease-out); }
+
+.status { font-size: 12.5px; color: var(--link); min-height: 1.4em; }
+
+@media (prefers-reduced-motion: reduce) { .bar > i, .btn { transition: none; } }
+
+/* Stampa: foglio bianco con le quote, senza pulsanti */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; color: #111; font-size: 11pt; }
+  body::before, .topbar, .no-print, .c-del, td.del { display: none !important; }
+  .wrap { padding: 0; gap: 12px; max-width: none; }
+  .panel, .kpi, .amount-box { background: none; border-color: #bbb; }
+  .kpi .v, .kpi .k, .kpi .s, .amount-box span, .group-meta, td.p, th, .voce-in, .note { color: #111; }
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  input, td input, .title-in, .voce-in { border: 0 !important; background: none !important; color: #111 !important; }
+  td input::placeholder { color: transparent; }
+  .bar { background: #eee; } .bar > i { background: #555; }
+  tbody tr { break-inside: avoid; border-color: #ddd; }
+  table { min-width: 0; }
+  .table-scroll { overflow: visible; margin: 0; padding: 0; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="crumb">Brown Enterprises</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb">Strumenti</span>
+    <span class="crumb-sep">/</span>
+    <strong>Ripartizione per millesimi</strong>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <input class="title-in" id="titolo" aria-label="Titolo" placeholder="Condominio">
+      <input class="voce-in" id="voce" aria-label="Voce di spesa" placeholder="Voce di spesa">
+    </div>
+    <div class="amount">
+      <label for="importo">Importo da ripartire</label>
+      <div class="amount-box" id="importo-box">
+        <span aria-hidden="true">€</span>
+        <input id="importo" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-live="polite">
+    <div class="kpi"><span class="k">Importo ripartito</span><span class="v" id="k-tot">–</span><span class="s" id="k-tot-s">&nbsp;</span></div>
+    <div class="kpi" id="k-mill-box"><span class="k">Totale millesimi</span><span class="v" id="k-mill">–</span><span class="s" id="k-mill-s">&nbsp;</span></div>
+    <div class="kpi"><span class="k">Unità</span><span class="v" id="k-unita">–</span><span class="s">righe della tabella</span></div>
+    <div class="kpi"><span class="k">Nominativi</span><span class="v" id="k-nomi">–</span><span class="s" id="k-nomi-s">&nbsp;</span></div>
+  </section>
+
+  <div class="duo">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Quote per unità</h2>
+        <div class="btn-row no-print">
+          <button type="button" class="btn" id="aggiungi">+ Aggiungi unità</button>
+        </div>
+      </div>
+      <p class="note no-print">Clicca su un nominativo, un codice o un millesimo per cambiarlo: le quote si ricalcolano subito.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="c-cod">Codice unità</th>
+              <th class="c-tipo">Tipo</th>
+              <th>Nominativo</th>
+              <th class="num c-mill">Millesimi</th>
+              <th class="num c-perc">%</th>
+              <th class="num c-quota">Importo</th>
+              <th class="c-del"><span class="sr-only" hidden>Elimina</span></th>
+            </tr>
+          </thead>
+          <tbody id="righe"></tbody>
+          <tfoot>
+            <tr>
+              <td class="label" colspan="3">Totale</td>
+              <td class="num" id="f-mill"></td>
+              <td class="num" id="f-perc"></td>
+              <td class="num" id="f-tot"></td>
+              <td class="del"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>Per nominativo</h2>
+      <ul class="groups" id="gruppi"></ul>
+      <div class="no-print" style="display:grid;gap:10px;border-top:1px solid var(--border);padding-top:14px">
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="copia">Copia link</button>
+          <button type="button" class="btn" id="csv">Scarica CSV</button>
+          <button type="button" class="btn" id="stampa">Stampa / PDF</button>
+          <button type="button" class="btn" id="ripristina">Ripristina tabella</button>
+        </div>
+        <p class="note">I dati restano in questo browser. «Copia link» crea un indirizzo che contiene tutta la tabella, nominativi compresi: chi lo apre vede la stessa ripartizione.</p>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+var STORE_KEY = "be-ripartizione-millesimi";
+
+/* Tabella di partenza: Condominio Via Fattori 8/10, Palazzina 001 Scala A.
+   Senza nominativi: vedi il commento in cima al file. */
+var BASE = {
+  titolo: "Condominio Via Fattori 8/10",
+  voce: "Spese straordinarie · Palazzina 001 Scala A",
+  importo: "76.375,00",
+  righe: [
+    ["001.A.01MAGA", "Pro", "", "86,231"],
+    ["001.A.01MAGB", "Pro", "", "38,577"],
+    ["001.A.01MAGC", "Pro", "", "141,376"],
+    ["001.A.01MAGD", "Pro", "", "139,828"],
+    ["001.A.01MAGE", "Pro", "", "65,162"],
+    ["001.A.01MAGF", "Pro", "", "45,957"],
+    ["001.A.02MAG",  "Pro", "", "60,775"],
+    ["001.A.03MAGA", "Pro", "", "101,059"],
+    ["001.A.03MAGB", "Pro", "", "50,529"],
+    ["001.A.03MAGC", "Pro", "", "50,530"],
+    ["001.A.04MAG",  "Pro", "", "35,193"],
+    ["001.A.05MAG",  "Pro", "", "30,541"],
+    ["001.A.06MAG",  "Pro", "", "80,752"],
+    ["001.A.07MAG",  "Pro", "", "28,394"],
+    ["001.A.08MAG",  "Pro", "", "45,096"]
+  ]
+};
+
+var stato = null;
+
+function copia(o){ return JSON.parse(JSON.stringify(o)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/* --- numeri -------------------------------------------------------------- */
+
+/* Importo all'italiana -> centesimi (BigInt), o null se non si capisce.
+   «76.375,00», «76375», «76375.5», «1.234» (= milleduecentotrentaquattro). */
+function leggiImporto(s){
+  s = String(s || "").replace(/[€\s]/g, "");
+  if(!s) return null;
+  var neg = s.charAt(0) === "-";
+  if(neg) s = s.slice(1);
+  if(s.indexOf(",") >= 0){
+    s = s.replace(/\./g, "").replace(",", ".");
+  } else if(/^\d{1,3}(\.\d{3})+$/.test(s)){
+    s = s.replace(/\./g, "");
+  }
+  if(!/^\d+(\.\d*)?$/.test(s)) return null;
+  var parti = s.split(".");
+  var dec = ((parti[1] || "") + "00").slice(0, 2);
+  var cent = BigInt(parti[0]) * BigInt(100) + BigInt(dec);
+  /* il terzo decimale arrotonda */
+  if(parti[1] && parti[1].length > 2 && Number(parti[1].charAt(2)) >= 5) cent += BigInt(1);
+  return neg ? -cent : cent;
+}
+
+/* Millesimi -> millesimi di millesimo (intero), o null. Virgola o punto
+   sono sempre il separatore decimale: «86,231» = «86.231». */
+function leggiMill(s){
+  s = String(s || "").replace(/\s/g, "").replace(",", ".");
+  if(!s) return null;
+  if(!/^\d+(\.\d{0,3})?$/.test(s)) return null;
+  var parti = s.split(".");
+  return Number(parti[0]) * 1000 + Number(((parti[1] || "") + "000").slice(0, 3));
+}
+
+/* Numeri all'italiana scritti a mano: Intl in it-IT non mette il punto
+   delle migliaia sotto 10.000 («6585,89»), qui invece si' («6.585,89»). */
+function numIt(x, dec){
+  var neg = x < 0, s = Math.abs(x).toFixed(dec).split(".");
+  var intero = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (neg ? "-" : "") + intero + (dec ? "," + s[1] : "");
+}
+function euro(cent){
+  var neg = cent < 0, c = neg ? -cent : cent;
+  var s = String(c / BigInt(100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + String(c % BigInt(100)).padStart(2, "0");
+  return (neg ? "-" : "") + s + " €";
+}
+function mill(t){ return numIt(t / 1000, 3); }
+function perc(x){ return numIt(x, 2) + " %"; }
+
+/* Divide «cent» in proporzione ai pesi, al centesimo, col metodo dei resti
+   piu' grandi: la somma delle quote e' esattamente «cent». Le righe con
+   millesimi non validi (null) prendono 0. */
+function ripartisci(cent, pesi){
+  var tot = pesi.reduce(function(a, p){ return a + (p || 0); }, 0);
+  var out = pesi.map(function(){ return BigInt(0); });
+  if(!tot || cent === null) return out;
+  var neg = cent < 0, c = neg ? -cent : cent, T = BigInt(tot), dato = BigInt(0);
+  var resti = [];
+  pesi.forEach(function(p, i){
+    var n = c * BigInt(p || 0);
+    out[i] = n / T;
+    dato += out[i];
+    resti.push({ i: i, r: n % T });
+  });
+  resti.sort(function(a, b){ return a.r === b.r ? a.i - b.i : (a.r > b.r ? -1 : 1); });
+  for(var k = 0; dato < c; k++){ out[resti[k].i] += BigInt(1); dato += BigInt(1); }
+  return neg ? out.map(function(x){ return -x; }) : out;
+}
+
+/* --- salvataggio e link -------------------------------------------------- */
+
+function salva(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(stato)); } catch(e){}
+}
+
+function b64Encode(str){
+  var bytes = new TextEncoder().encode(str), bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64Decode(s){
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function valido(o){
+  return o && typeof o === "object" && Array.isArray(o.righe) && o.righe.every(function(r){
+    return Array.isArray(r) && r.length >= 4;
+  });
+}
+function normalizza(o){
+  return {
+    titolo: String(o.titolo || ""),
+    voce: String(o.voce || ""),
+    importo: String(o.importo || ""),
+    righe: o.righe.map(function(r){ return [String(r[0]), String(r[1]), String(r[2]), String(r[3])]; })
+  };
+}
+
+function carica(){
+  var m = /^#d=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if(m){
+    try {
+      var dalLink = JSON.parse(b64Decode(m[1]));
+      if(valido(dalLink)){
+        history.replaceState(null, "", location.pathname + location.search);
+        stato = normalizza(dalLink);
+        salva();
+        return "Tabella caricata dal link.";
+      }
+    } catch(e){}
+  }
+  try {
+    var s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if(valido(s)){ stato = normalizza(s); return ""; }
+  } catch(e){}
+  stato = copia(BASE);
+  return "";
+}
+
+/* --- disegno ------------------------------------------------------------- */
+
+function disegnaRighe(){
+  $("righe").innerHTML = stato.righe.map(function(r, i){
+    return '<tr>' +
+      '<td><input data-i="' + i + '" data-k="0" value="' + esc(r[0]) + '" aria-label="Codice unità" placeholder="Codice"></td>' +
+      '<td><input data-i="' + i + '" data-k="1" value="' + esc(r[1]) + '" aria-label="Tipo"></td>' +
+      '<td><input data-i="' + i + '" data-k="2" value="' + esc(r[2]) + '" aria-label="Nominativo" placeholder="Nominativo"></td>' +
+      '<td><input class="num" data-i="' + i + '" data-k="3" value="' + esc(r[3]) + '" inputmode="decimal" aria-label="Millesimi"></td>' +
+      '<td class="num p" id="p-' + i + '"></td>' +
+      '<td class="num q" id="q-' + i + '"></td>' +
+      '<td class="del"><button type="button" class="icon-btn" data-del="' + i + '" title="Elimina unità" aria-label="Elimina unità">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' +
+      '</button></td>' +
+    '</tr>';
+  }).join("");
+  ricalcola();
+}
+
+function ricalcola(){
+  var cent = leggiImporto(stato.importo);
+  $("importo-box").classList.toggle("bad", stato.importo !== "" && cent === null);
+
+  var pesi = stato.righe.map(function(r){ return leggiMill(r[3]); });
+  var quote = ripartisci(cent, pesi);
+  var totMill = pesi.reduce(function(a, p){ return a + (p || 0); }, 0);
+
+  stato.righe.forEach(function(r, i){
+    var inp = document.querySelector('input[data-i="' + i + '"][data-k="3"]');
+    if(inp) inp.setAttribute("aria-invalid", pesi[i] === null ? "true" : "false");
+    $("p-" + i).textContent = totMill && pesi[i] !== null ? perc(pesi[i] / totMill * 100) : "–";
+    $("q-" + i).textContent = cent !== null && pesi[i] !== null ? euro(quote[i]) : "–";
+  });
+
+  var somma = quote.reduce(function(a, q){ return a + q; }, BigInt(0));
+  $("f-mill").textContent = mill(totMill);
+  $("f-perc").textContent = totMill ? "100,00 %" : "–";
+  $("f-tot").textContent = cent !== null ? euro(somma) : "–";
+
+  /* numeri in alto */
+  $("k-tot").textContent = cent !== null ? euro(somma) : "–";
+  $("k-tot-s").textContent = cent === null ? (stato.importo ? "importo non valido" : "scrivi un importo") : "arrotondato al centesimo";
+  $("k-mill").textContent = mill(totMill);
+  var mille = totMill === 1000000;
+  $("k-mill-box").classList.toggle("warn", !mille);
+  var errati = pesi.filter(function(p){ return p === null; }).length;
+  $("k-mill-s").textContent = errati ? errati + (errati === 1 ? " millesimo non valido" : " millesimi non validi")
+    : (mille ? "tabella completa" : "non fa 1.000: ripartisco sul totale");
+  $("k-unita").textContent = stato.righe.length;
+
+  /* raggruppo per nominativo (maiuscole e spazi non contano) */
+  var gruppi = [], perChiave = {};
+  stato.righe.forEach(function(r, i){
+    var nome = r[2].trim().replace(/\s+/g, " ");
+    var chiave = nome ? nome.toUpperCase() : "#" + i;
+    var g = perChiave[chiave];
+    if(!g){
+      g = perChiave[chiave] = { nome: nome, codici: [], mill: 0, cent: BigInt(0) };
+      gruppi.push(g);
+    }
+    g.codici.push(r[0] || "senza codice");
+    g.mill += pesi[i] || 0;
+    g.cent += quote[i];
+  });
+  var conNome = gruppi.filter(function(g){ return g.nome; }).length;
+  $("k-nomi").textContent = conNome;
+  $("k-nomi-s").textContent = conNome < gruppi.length
+    ? (gruppi.length - conNome) + " unità senza nominativo" : "tutte le unità hanno un nome";
+
+  gruppi.sort(function(a, b){ return b.mill - a.mill; });
+  var max = gruppi.length ? gruppi[0].mill : 0;
+  $("gruppi").innerHTML = gruppi.map(function(g){
+    var w = max ? (g.mill / max * 100) : 0;
+    var nome = g.nome ? esc(g.nome) : esc(g.codici[0]);
+    return '<li class="group">' +
+      '<div class="group-top"><span class="group-name' + (g.nome ? '' : ' anon') + '">' + nome + '</span>' +
+      '<span class="group-amt">' + (cent !== null ? euro(g.cent) : "–") + '</span></div>' +
+      '<div class="bar"><i style="width:' + w.toFixed(2) + '%"></i></div>' +
+      '<div class="group-meta">' + mill(g.mill) + ' ‰ · ' +
+        (totMill ? perc(g.mill / totMill * 100) : "–") + ' · ' +
+        (g.codici.length === 1 ? (g.nome ? esc(g.codici[0]) : "senza nominativo") : g.codici.length + " unità") +
+      '</div></li>';
+  }).join("");
+
+  document.title = (stato.titolo ? stato.titolo + " · " : "") + "Ripartizione per millesimi";
+}
+
+function avviso(msg){
+  $("status").textContent = msg;
+  clearTimeout(avviso.t);
+  if(msg) avviso.t = setTimeout(function(){ $("status").textContent = ""; }, 4000);
+}
+
+/* --- eventi -------------------------------------------------------------- */
+
+$("righe").addEventListener("input", function(e){
+  var t = e.target, i = Number(t.getAttribute("data-i")), k = Number(t.getAttribute("data-k"));
+  if(!t.hasAttribute("data-i") || !stato.righe[i]) return;
+  stato.righe[i][k] = t.value;
+  salva();
+  ricalcola();
+});
+$("righe").addEventListener("click", function(e){
+  var b = e.target.closest("[data-del]");
+  if(!b) return;
+  var i = Number(b.getAttribute("data-del")), r = stato.righe[i];
+  var nome = r[2] || r[0] || "questa unità";
+  if(!confirm("Eliminare " + nome + " dalla tabella?")) return;
+  stato.righe.splice(i, 1);
+  salva();
+  disegnaRighe();
+});
+$("aggiungi").addEventListener("click", function(){
+  stato.righe.push(["", "Pro", "", ""]);
+  salva();
+  disegnaRighe();
+  var nuovo = document.querySelector('input[data-i="' + (stato.righe.length - 1) + '"][data-k="0"]');
+  if(nuovo) nuovo.focus();
+});
+
+[["titolo", "titolo"], ["voce", "voce"], ["importo", "importo"]].forEach(function(c){
+  $(c[0]).addEventListener("input", function(e){ stato[c[1]] = e.target.value; salva(); ricalcola(); });
+});
+/* All'uscita dal campo l'importo si riscrive in forma pulita: 76375 -> 76.375,00 */
+$("importo").addEventListener("blur", function(e){
+  var cent = leggiImporto(e.target.value);
+  if(cent === null) return;
+  var s = euro(cent).replace(" €", "");
+  e.target.value = stato.importo = s;
+  salva();
+});
+$("importo").addEventListener("focus", function(e){ e.target.select(); });
+
+$("copia").addEventListener("click", function(){
+  var url = location.origin + location.pathname + "#d=" + b64Encode(JSON.stringify(stato));
+  var fatto = function(){ avviso("Link copiato: contiene anche i nominativi, condividilo solo con chi deve vederli."); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(fatto, function(){ prompt("Copia questo link:", url); });
+  } else {
+    prompt("Copia questo link:", url);
+  }
+});
+
+$("csv").addEventListener("click", function(){
+  var cent = leggiImporto(stato.importo);
+  var pesi = stato.righe.map(function(r){ return leggiMill(r[3]); });
+  var quote = ripartisci(cent, pesi);
+  var num = function(c){ return (Number(c) / 100).toFixed(2).replace(".", ","); };
+  var cella = function(s){ s = String(s); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  var righe = [["Codice unità", "Tipo", "Nominativo", "Millesimi", "Importo"]];
+  stato.righe.forEach(function(r, i){
+    righe.push([r[0], r[1], r[2], pesi[i] === null ? r[3] : mill(pesi[i]).replace(/\./g, ""), cent === null ? "" : num(quote[i])]);
+  });
+  var totMill = pesi.reduce(function(a, p){ return a + (p || 0); }, 0);
+  righe.push(["", "", "Totale", mill(totMill).replace(/\./g, ""), cent === null ? "" : num(cent)]);
+  var testo = "﻿" + righe.map(function(r){ return r.map(cella).join(";"); }).join("\r\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([testo], { type: "text/csv;charset=utf-8" }));
+  a.download = ((stato.titolo || "ripartizione") + " - " + (stato.voce || "millesimi")).replace(/[\\/:*?"<>|·]+/g, " ").replace(/\s+/g, " ").trim() + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+
+$("stampa").addEventListener("click", function(){ window.print(); });
+
+$("ripristina").addEventListener("click", function(){
+  if(!confirm("Tornare alla tabella di partenza? Nominativi e modifiche di questo browser si perdono.")) return;
+  stato = copia(BASE);
+  salva();
+  riempi();
+  avviso("Tabella ripristinata.");
+});
+
+function riempi(){
+  $("titolo").value = stato.titolo;
+  $("voce").value = stato.voce;
+  $("importo").value = stato.importo;
+  disegnaRighe();
+}
+
+var msg = carica();
+riempi();
+if(msg) avviso(msg);
+</script>
+</body>
+</html>
