@@ -37,7 +37,9 @@ del team, «Mario Project Manager».
   script.google.com) che lo salva nella cartella Drive «03 - PREVENTIVI».
 - **Strumenti di lavoro** in `strumenti/`: pagine HTML autonome, senza login,
   raggiungibili solo da chi ha il link (oggi il simulatore
-  `budget-laboratori-stem.html`). Non vanno in `sitemap.xml`, `llms.txt` né
+  `budget-laboratori-stem.html` e `graduatorie-festival-marche.html`, il
+  confronto delle graduatorie 2025 e 2026 dei festival multidisciplinari
+  della Regione Marche con i dati scritti nella pagina). Non vanno in `sitemap.xml`, `llms.txt` né
   IndexNow, non hanno la gemella in `en/` e `vercel.json` le esclude dai
   motori di ricerca con `X-Robots-Tag`. Il simulatore salva gli scenari
   nella tabella `be_stem_scenari` (`sql/budget_stem_scenari.sql`): chiunque
