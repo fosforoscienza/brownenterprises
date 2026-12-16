@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#082f49">
+<meta name="description" content="Confronto tra la graduatoria 2025 (bando ID 736, Misura B2) e la graduatoria 2026 (Misura A storicizzate) dei festival multidisciplinari della Regione Marche.">
+<link rel="icon" href="/favicon.ico">
+<title>Festival multidisciplinari Regione Marche: graduatorie 2025 e 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Stesso tema glass del simulatore budget-laboratori-stem.html: blu notte,
+   superfici bianche semitrasparenti, testo bianco. Pagina autonoma, dati
+   scritti qui sotto (trascritti a mano dalle due graduatorie in PDF). */
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --fg: #ffffff;
+  --muted-fg: #e2e8f0;
+  --subtle-fg: #cbd5e1;
+  --card: rgb(255 255 255 / 0.06);
+  --border: rgb(255 255 255 / 0.12);
+  --grid: rgb(255 255 255 / 0.10);
+  --ref: rgb(255 255 255 / 0.45);
+  --popover: rgb(8 47 73 / 0.96);
+  --link: #7dd3fc;
+  --warning: #fcd34d;
+  --warning-bg: rgb(252 211 77 / 0.14);
+  --success: #a7f3d0;
+  --danger: #fecaca;
+  --c-fin: #38bdf8;       /* finanziato */
+  --c-fos: #fb923c;       /* Fosforo, arancio del brand */
+  --c-lost: #f87171;      /* ha perso il finanziamento */
+  --c-new: #a78bfa;       /* nuovo e finanziato */
+  --c-newnf: #bae6fd;     /* nuovo, ammesso non finanziato */
+  --c-out: #fcd34d;       /* non ripresentato */
+  --c-muted: #64748b;
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --card: #12324b; --border: #2c5470; --popover: #082f49; }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: var(--fg);
+  font-family: var(--font); font-size: 14px; line-height: 1.5;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgb(14 165 233 / 0.22), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 10%, rgb(251 146 60 / 0.10), transparent 60%),
+    linear-gradient(180deg, #082f49 0%, #0f172a 55%);
+  background-attachment: fixed;
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font-size: clamp(22px, 3.2vw, 30px); font-weight: 700; line-height: 1.2; margin: 0; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+.sub { color: var(--subtle-fg); font-size: 13px; margin: 6px 0 0; }
+.take { font-size: 15px; line-height: 1.6; color: var(--muted-fg); margin: 14px 0 0; max-width: 78ch; }
+.take b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
+.note { color: var(--subtle-fg); font-size: 13px; margin: 0 0 14px; max-width: 80ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.tile-l { font-size: 12px; color: var(--subtle-fg); }
+.big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; line-height: 1.15; }
+.prev { font-size: 12px; color: var(--subtle-fg); font-variant-numeric: tabular-nums; }
+.fos { border-color: rgb(251 146 60 / 0.45); }
+.fos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.yr { font-size: 11px; color: var(--subtle-fg); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding: 6px 0; }
+.kv span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.gap { margin: 16px 0 0; color: var(--muted-fg); }
+.gap b { color: var(--fg); }
+h3 { font-size: 15px; font-weight: 600; margin: 24px 0 4px; }
+.note b { color: var(--fg); }
+.sw.track { background: var(--grid); border: 1px solid var(--border); }
+.dom { margin-top: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--subtle-fg); margin: 0 0 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--c-muted); flex: none; }
+.sw.hollow { background: transparent; border: 2px solid var(--subtle-fg); width: 9px; height: 9px; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; overflow: visible; }
+.lbl { font-size: 12px; fill: var(--muted-fg); }
+.lbl.me { font-weight: 700; fill: var(--c-fos); }
+.val, .axis, .refl { font-size: 11px; fill: var(--subtle-fg); font-variant-numeric: tabular-nums; }
+.tip { position: absolute; pointer-events: none; background: var(--popover); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; max-width: 290px; z-index: 5; display: none; line-height: 1.45; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+.tip div { color: var(--subtle-fg); }
+.tip div:first-child { color: var(--fg); font-weight: 600; }
+.hit { cursor: pointer; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 10px; }
+.tools label { font-size: 12px; color: var(--subtle-fg); }
+select { font: inherit; color: var(--fg); background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.22); border-radius: 6px; padding: 6px 10px; }
+select option { background: #0f2c43; }
+.tscroll { overflow-x: auto; width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--subtle-fg); border-bottom: 1px solid var(--border); padding: 8px; white-space: nowrap; vertical-align: bottom; cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after { content: " ↑"; }
+th[aria-sort="descending"]::after { content: " ↓"; }
+td { border-bottom: 1px solid var(--border); padding: 8px; vertical-align: top; }
+.n { text-align: right; white-space: nowrap; }
+.y { border-left: 1px solid var(--border); }
+tr.me td { background: rgb(251 146 60 / 0.12); }
+.sog { min-width: 170px; }
+.prog { color: var(--subtle-fg); display: block; margin-top: 2px; }
+.up { color: var(--success); } .down { color: var(--danger); }
+.pill { display: inline-flex; align-items: baseline; gap: 6px; min-width: 150px; }
+.count { font-size: 12px; color: var(--subtle-fg); }
+details { color: var(--subtle-fg); font-size: 13px; }
+details summary { cursor: pointer; color: var(--fg); font-weight: 500; }
+details li { margin: 6px 0; }
+a { color: var(--link); }
+.foot { font-size: 12px; color: var(--subtle-fg); }
+@media print {
+  body { background: #fff; color: #000; }
+  .card { border-color: #ccc; }
+  .tools { display: none; }
+  .tscroll { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Festival multidisciplinari Regione Marche: graduatorie 2025 e 2026 a confronto</h1>
+    <p class="sub">2025: bando ID 736, Misura B2 · 2026: Misura A, manifestazioni storicizzate (oltre 5 anni)</p>
+    <p class="take" id="takeaway"></p>
+  </header>
+
+  <section class="tiles" id="kpi"></section>
+
+  <section class="card fos" id="fosforo">
+    <h2>Fosforo (Associazione Culturale Next ETS)</h2>
+    <div class="fos-grid" id="fos-grid"></div>
+    <p class="gap" id="fos-gap"></p>
+    <h3 id="fosforo-criteri">Punteggio 2026 per criterio</h3>
+    <p class="note" id="crit-note"></p>
+    <div class="legend"><span><i class="sw" style="background:var(--c-fos)"></i>Punti ottenuti</span><span><i class="sw track"></i>Punti non ottenuti</span></div>
+    <div class="chart" id="chart-crit"></div>
+    <div class="fos-grid dom" id="fos-dom"></div>
+  </section>
+
+  <section class="card" id="ranking-2026">
+    <h2>Graduatoria 2026: punteggi e progetti finanziati</h2>
+    <p class="note">Ogni punto è una domanda, in ordine di posizione. La linea orizzontale separa i finanziati dagli altri; quella verticale tratteggiata segna il punteggio dell'ultimo finanziato.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--c-fin)"></i>Finanziato</span><span><i class="sw"></i>Ammesso non finanziato o sotto soglia</span><span><i class="sw" style="background:var(--c-fos)"></i>Fosforo</span></div>
+    <div class="chart" id="chart-dots"></div>
+  </section>
+
+  <section class="card" id="punteggi-confronto">
+    <h2>Chi c'era anche nel 2025: punteggio 2025 → 2026</h2>
+    <p class="note">I soggetti presenti in entrambe le graduatorie, ordinati per punteggio 2026. Il cerchio vuoto è il punteggio 2025, quello pieno il 2026.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--c-fin)"></i>Finanziato in entrambi gli anni</span><span><i class="sw" style="background:var(--c-lost)"></i>Finanziato nel 2025, non nel 2026</span><span><i class="sw hollow"></i>Punteggio 2025</span></div>
+    <div class="chart" id="chart-dumbbell"></div>
+  </section>
+
+  <section class="card" id="cambiamenti">
+    <h2>Cosa è cambiato per ciascun soggetto</h2>
+    <p class="note">Tutti i soggetti presenti in almeno una delle due graduatorie, domande escluse comprese. Tocca una barra per filtrare la tabella; tocca l'intestazione di una colonna per ordinarla.</p>
+    <div class="chart" id="chart-stati"></div>
+    <div class="tools">
+      <label for="filtro">Mostra</label>
+      <select id="filtro"><option value="">Tutti i soggetti</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tscroll">
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="card" id="note">
+    <summary>Note sui dati e sul confronto</summary>
+    <ul>
+      <li>Le due graduatorie riguardano misure diverse: nel 2025 la Misura B2 del bando ID 736 (fondi stanziati con DDS n. 173/APIC del 25/11/2025), nel 2026 la Misura A per le manifestazioni storicizzate (fondi stanziati con DD n. 207/APIC del 30/07/2026). Il confronto dice come si sono piazzati gli stessi soggetti, non che si tratti dello stesso budget.</li>
+      <li>Il contributo 2025 è il «contributo massimo attribuibile» indicato in graduatoria; tutte le 35 domande in graduatoria hanno un importo. Nel 2026 l'importo è indicato solo per i finanziati; all'ottavo è stato assegnato un contributo parziale (37.150,89 € invece di 40.000 €) per esaurimento delle risorse.</li>
+      <li>Gli abbinamenti tra i due anni sono fatti per soggetto proponente. «I Suoni dei Borghi» è abbinato per festival: nel 2025 lo presentava la Società Amici della Musica Guido Michelli di Ancona, nel 2026 la Pro Loco di San Ginesio.</li>
+      <li>Comune di Pesaro e Comune di Sassocorvaro Auditore hanno un punteggio che include la premialità per fusioni e unioni di Comuni (80 punti al netto).</li>
+      <li>Nel 2026 il punteggio minimo per accedere al contributo è 60: il Comune di Loreto (52) è sotto soglia. Le tre domande inammissibili non hanno punteggio.</li>
+      <li>Le graduatorie non riportano i punteggi per criterio. Quelli di Fosforo 2026 vengono dalla scheda di valutazione della domanda 285532; per il 2025 e per gli altri soggetti non sono disponibili.</li>
+      <li>Fonti: <a href="https://bandi.regione.marche.it/Allegati/21876/Allegato%204_graduatoria%20736.pdf" rel="noopener">Allegato 4, graduatoria bando 736 (2025)</a> · <a href="https://bandi.regione.marche.it/Allegati/28561/ALL%201%20Graduatoria_MIS%20A%20storicizzate.pdf" rel="noopener">Allegato 1, graduatoria Misura A storicizzate (2026)</a>. Dati trascritti il 16/12/2026.</li>
+    </ul>
+  </details>
+
+  <p class="foot">Brown Enterprises srls · pagina di lavoro, non indicizzata</p>
+</main>
+
+<script>
+"use strict";
+var DATA = {"g25":[{"chiave":"passaggi","pos":1,"id":72440,"soggetto":"Passaggi Cultura APS","titolo":"Passaggi Festival","punteggio":93,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"popsophia","pos":2,"id":72473,"soggetto":"Popsophia ETS","titolo":"Abracadabra","punteggio":91,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"smeriglio","pos":3,"id":72441,"soggetto":"Associazione Smeriglio","titolo":"Festival Le Parole della Montagna","punteggio":89,"contributo":20610.23,"esito":"Finanziato"},{"chiave":"giornalismo","pos":4,"id":72453,"soggetto":"Associazione per la Formazione al Giornalismo","titolo":"Cultura Natura","punteggio":88,"contributo":37485.0,"esito":"Finanziato"},{"chiave":"milanesiana","pos":5,"id":72403,"soggetto":"International Music and Arts SRL","titolo":"Festival La Milanesiana 2025","punteggio":86,"contributo":30851.33,"esito":"Finanziato"},{"chiave":"niewiem","pos":6,"id":72411,"soggetto":"Associazione Nie Wiem","titolo":"La Punta della Lingua","punteggio":86,"contributo":36003.96,"esito":"Finanziato"},{"chiave":"antelitteram","pos":7,"id":72583,"soggetto":"Antelitteram","titolo":"Non a Voce Sola XVI","punteggio":85,"contributo":30000.0,"esito":"Finanziato"},{"chiave":"lanari","pos":8,"id":72336,"soggetto":"Fondazione Alessandro Lanari","titolo":"Accademia Barocca","punteggio":84,"contributo":39468.6,"esito":"Finanziato"},{"chiave":"suoniborghi","pos":9,"id":72392,"soggetto":"Società Amici della Musica Guido Michelli Ancona","titolo":"I Suoni dei Borghi","punteggio":84,"contributo":38157.95,"esito":"Finanziato"},{"chiave":"contesto","pos":10,"id":72313,"soggetto":"Associazione Culturale Contesto","titolo":"Macerata Racconta","punteggio":84,"contributo":32536.0,"esito":"Finanziato"},{"chiave":"adriatico","pos":11,"id":72522,"soggetto":"Adriatico Mediterraneo APS","titolo":"Adriatico Mediterraneo Festival 19ª ed.","punteggio":84,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"enriquez","pos":12,"id":72326,"soggetto":"Centro Studi Dr. Int. F. Enriquez","titolo":"Folli d'Arte e d'Amore XXI","punteggio":83,"contributo":10290.0,"esito":"Finanziato"},{"chiave":"catasta","pos":13,"id":72550,"soggetto":"La Catasta SRLS","titolo":"Montelago Celtic Festival XXII","punteggio":83,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"nottenera","pos":14,"id":72380,"soggetto":"Nottenera","titolo":"NotteNera Festival 25","punteggio":83,"contributo":13608.15,"esito":"Finanziato"},{"chiave":"antiqua","pos":15,"id":72563,"soggetto":"Centro Culturale Antiqua Marca Firmana","titolo":"Festival Andrea Postacchini 2025","punteggio":83,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"fosforo","pos":16,"id":72379,"soggetto":"Associazione Culturale Next ETS","titolo":"Fosforo, festa della scienza 2025","punteggio":82,"contributo":35105.0,"esito":"Finanziato"},{"chiave":"ventotto","pos":17,"id":72523,"soggetto":"Ass. Culturale Ventottozerosei ETS","titolo":"Cinematica Festival 2024-2025","punteggio":82,"contributo":39999.0,"esito":"Finanziato"},{"chiave":"ghergo","pos":18,"id":72456,"soggetto":"Effetto Ghergo","titolo":"Premio Arturo Ghergo 2024/2025","punteggio":81,"contributo":19428.0,"esito":"Finanziato"},{"chiave":"congerie","pos":19,"id":72408,"soggetto":"Congerie APS","titolo":"I fumi della fornace","punteggio":81,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"ars","pos":20,"id":72296,"soggetto":"ARS Urbino Ducale APS","titolo":"Sipari Rinascimentali Festival","punteggio":81,"contributo":30000.0,"esito":"Finanziato"},{"chiave":"being","pos":21,"id":72347,"soggetto":"Ass. Culturale Being in Motion","titolo":"Ritratti d'Artista VII-VIII","punteggio":81,"contributo":30033.17,"esito":"Finanziato"},{"chiave":"happennino","pos":22,"id":72357,"soggetto":"Ass. Culturale Happennino","titolo":"Happennino Festival dell'Entroterra","punteggio":80,"contributo":13632.68,"esito":"Finanziato"},{"chiave":"km278","pos":23,"id":72558,"soggetto":"Demanio Marittimo.Km-278","titolo":"Km-278 XV Edizione","punteggio":79,"contributo":30000.0,"esito":"Finanziato"},{"chiave":"bruschi","pos":24,"id":72641,"soggetto":"Ass. culturale Palazzo Bruschi","titolo":"Blooming Festival","punteggio":79,"contributo":19000.0,"esito":"Finanziato"},{"chiave":"opera","pos":25,"id":72579,"soggetto":"Opera Soc. Coop. Sociale Onlus","titolo":"Comizi d'Amore - Rocca Malatestiana di Fano","punteggio":77,"contributo":33570.0,"esito":"Finanziato"},{"chiave":"esteuropa","pos":26,"id":72597,"soggetto":"Ass. Culturale Esteuropaovest","titolo":"RIVE.r Festival XII","punteggio":77,"contributo":10000.0,"esito":"Finanziato"},{"chiave":"mac","pos":27,"id":72529,"soggetto":"M.A.C. Manifestazioni Artistiche Contemporanee APS","titolo":"Festival POPUP! NOVO EDUCARE","punteggio":74,"contributo":23460.0,"esito":"Finanziato"},{"chiave":"venanzi","pos":28,"id":72318,"soggetto":"Fondazione Claudio Venanzi","titolo":"Fonclaven 2025 XIV","punteggio":73,"contributo":14534.66,"esito":"Finanziato"},{"chiave":"buonaccorsi","pos":29,"id":72291,"soggetto":"Ass. Amici di Palazzo Buonaccorsi","titolo":"Premio Pannaggi / Nuova Generazione VIII","punteggio":73,"contributo":10000.0,"esito":"Finanziato"},{"chiave":"castelraimondo","pos":30,"id":72350,"soggetto":"Gruppo Folkloristico Castelraimondo","titolo":"Etnografie nei gruppi folkloristici","punteggio":73,"contributo":19243.84,"esito":"Finanziato"},{"chiave":"musicapoetica","pos":31,"id":72613,"soggetto":"Associazione Musica Poetica","titolo":"Fermo Vocal Fest 2025 XVII","punteggio":72,"contributo":18750.0,"esito":"Finanziato"},{"chiave":"lemuse","pos":32,"id":72334,"soggetto":"Ass. Culturale Lemuse APS","titolo":"Montesaxnovo Festival","punteggio":71,"contributo":23621.55,"esito":"Finanziato"},{"chiave":"animestrada","pos":33,"id":72405,"soggetto":"APS Anime di Strada","titolo":"MountEcho'","punteggio":68,"contributo":32872.33,"esito":"Finanziato"},{"chiave":"borgofuturo","pos":34,"id":72609,"soggetto":"Associazione Borgo Futuro","titolo":"Borgofuturo Festival 2025","punteggio":63,"contributo":39690.0,"esito":"Finanziato"},{"chiave":"bababoom","pos":35,"id":72571,"soggetto":"Ass. Culturale Bababoom","titolo":"Bababoom Festival 2024","punteggio":61,"contributo":34650.0,"esito":"Finanziato"},{"chiave":"corosibilla","pos":null,"id":72430,"soggetto":"Coro Sibilla CAI Macerata","titolo":"Rassegne dei Sibillini","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"fermento","pos":null,"id":72442,"soggetto":"Fermento SRL Impresa Sociale","titolo":"Festival fiera del riuso","punteggio":null,"contributo":null,"esito":"Inammissibile (settore ambiente)"},{"chiave":"armonie","pos":null,"id":72586,"soggetto":"Associazione Armonie Icensi","titolo":"Festival Musica&Musica","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"whatsart","pos":null,"id":72592,"soggetto":"Whats Art","titolo":"Art Festival","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"cori","pos":null,"id":72599,"soggetto":"Associazione Regionale Cori Marchigiani","titolo":"Il Colore della Voce","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"amadeus","pos":null,"id":72578,"soggetto":"Associazione Musicale Amadeus","titolo":"Orizzonti Musicali","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"tifernum","pos":null,"id":72555,"soggetto":"Pro Loco Tifernum Metaurense","titolo":"Rock'n Grill Festival","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"movimento","pos":null,"id":72587,"soggetto":"A.S.D. e Culturale Movimento e Fantasia","titolo":"Rassegna Campus Estivo 2025","punteggio":null,"contributo":null,"esito":"Inammissibile (spettacolo dal vivo)"},{"chiave":"ph3","pos":null,"id":72443,"soggetto":"ph3 APS","titolo":"Appennino foto festival","punteggio":null,"contributo":null,"esito":"Inammissibile (settore ambiente)"},{"chiave":"lagru","pos":null,"id":72502,"soggetto":"Ass. Culturale Lagrù APS","titolo":"Shakespeare on the beach","punteggio":null,"contributo":null,"esito":"Inammissibile (edizione 2026)"}],"g26":[{"chiave":"antiqua","pos":1,"id":285498,"soggetto":"Centro Culturale Antiqua Marca Firmana","titolo":"Festival Andrea Postacchini 2026","punteggio":92,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"progettomusical","pos":2,"id":285483,"soggetto":"Ass. Culturale Progetto Musical","titolo":"Festival Storie 2026","punteggio":92,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"passaggi","pos":3,"id":285520,"soggetto":"Passaggi Cultura","titolo":"Passaggi Festival 2026","punteggio":92,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"niewiem","pos":4,"id":285414,"soggetto":"APS Nie Wiem","titolo":"La Punta della Lingua 2026 - XXI ed.","punteggio":88,"contributo":35000.0,"esito":"Finanziato"},{"chiave":"gradara","pos":5,"id":285490,"soggetto":"Comune di Gradara","titolo":"Gradara Ludens 2026","punteggio":88,"contributo":25000.0,"esito":"Finanziato"},{"chiave":"adriatico","pos":6,"id":285344,"soggetto":"Adriatico Mediterraneo APS","titolo":"Adriatico Mediterraneo Festival 20ª ed.","punteggio":88,"contributo":40000.0,"esito":"Finanziato"},{"chiave":"smeriglio","pos":7,"id":285463,"soggetto":"Associazione Smeriglio","titolo":"Festival Le Parole della Montagna","punteggio":87,"contributo":14167.77,"esito":"Finanziato"},{"chiave":"giornalismo","pos":8,"id":285309,"soggetto":"Associazione per la Formazione al Giornalismo","titolo":"Confini. Le frontiere del giornalismo culturale","punteggio":87,"contributo":37150.89,"esito":"Finanziato (parziale)"},{"chiave":"antelitteram","pos":9,"id":285442,"soggetto":"Ass. Culturale Ante Litteram","titolo":"Non a voce sola XVII","punteggio":85,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"ghergo","pos":10,"id":285525,"soggetto":"Effetto Ghergo Ass. Fotografica A. Ghergo APS","titolo":"Festival di Fotografia Arturo Ghergo 2026","punteggio":85,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"popsophia","pos":11,"id":285366,"soggetto":"Popsophia ETS","titolo":"Melancholia - Festival del Contemporaneo","punteggio":85,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"nottenera","pos":12,"id":285386,"soggetto":"Nottenera","titolo":"Nottenera Festival '26","punteggio":85,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"happennino","pos":13,"id":285547,"soggetto":"Happennino APS","titolo":"Happennino 2026","punteggio":85,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"pesaro","pos":14,"id":285343,"soggetto":"Comune di Pesaro","titolo":"L'Angolo della Poesia 2026 XIII","punteggio":84.8,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"sassocorvaro","pos":15,"id":285342,"soggetto":"Comune di Sassocorvaro Auditore","titolo":"Arca dell'Arte - Premio Rotondi XXVIII","punteggio":84.8,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"madevents","pos":16,"id":285438,"soggetto":"Ass. Culturale Mad Events APS","titolo":"Controvento Festival dell'Aria","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"suoniborghi","pos":17,"id":285384,"soggetto":"Pro Loco San Ginesio","titolo":"I Suoni dei Borghi VIII","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"enriquez","pos":18,"id":285304,"soggetto":"Centro Studi Dr. Int. F. Enriquez","titolo":"Il Teatro una via per la pace - Premio Enriquez XXII","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"being","pos":19,"id":285396,"soggetto":"Ass. Culturale Being in Motion","titolo":"Ritratti d'artista - Corpi Oracolari IX","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"ph3","pos":20,"id":285404,"soggetto":"PH3 APS","titolo":"Appennino Foto Festival","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"catasta","pos":21,"id":285584,"soggetto":"La Catasta SRLS","titolo":"Montelago Celtic Festival XXIII","punteggio":84,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"lanari","pos":22,"id":285367,"soggetto":"Fondazione Alessandro Lanari","titolo":"Accademia Barocca 2026","punteggio":83,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"fermo","pos":23,"id":285358,"soggetto":"Comune di Fermo","titolo":"FermHAmente 2026 X ed.","punteggio":83,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"buonaccorsi","pos":24,"id":285317,"soggetto":"Ass. Amici di Palazzo Buonaccorsi","titolo":"Premio Pannaggi Nuova Generazione 2026 IX","punteggio":83,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"musicapoetica","pos":25,"id":285517,"soggetto":"Associazione Musica Poetica","titolo":"Fermo Vocal Fest XVIII","punteggio":83,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"fosforo","pos":26,"id":285532,"soggetto":"Associazione Culturale Next ETS","titolo":"Fosforo: la Festa della Scienza di Senigallia 2026","punteggio":83,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"contesto","pos":27,"id":285298,"soggetto":"Ass. culturale ConTesto","titolo":"Macerata Racconta 2026","punteggio":82,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"ars","pos":28,"id":285303,"soggetto":"ARS Urbino Ducale APS","titolo":"Premio Festival Giovanni Santi (Sipari Rinascimentali)","punteggio":81,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"zoe","pos":29,"id":285345,"soggetto":"ZOE APS","titolo":"ZOEMicrofestival 2026","punteggio":80,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"venanzi","pos":30,"id":285339,"soggetto":"Fondazione Claudio Venanzi","titolo":"Fonclaven 2026 XV","punteggio":79,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"km278","pos":31,"id":285319,"soggetto":"Ass. Demanio Marittimo km278","titolo":"Demanio Marittimo km278 16ª ed.","punteggio":79,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"bimtronto","pos":32,"id":285503,"soggetto":"Consorzio BIM del Fiume Tronto","titolo":"Festival dell'Appennino - Ed. invernale","punteggio":79,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"vitaminac","pos":33,"id":285421,"soggetto":"Vitamina C","titolo":"Green Loop Festival 2026","punteggio":78,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"opera","pos":34,"id":285412,"soggetto":"Cooperativa Opera Onlus","titolo":"Comizi d'Amore alla Rocca di Fano","punteggio":78,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"congerie","pos":35,"id":285310,"soggetto":"Congerie APS","titolo":"I fumi della fornace - festa della poesia","punteggio":78,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"terrefantastiche","pos":36,"id":285538,"soggetto":"Ass. Le Terre Fantastiche","titolo":"Fiastra Fantasy 9","punteggio":78,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"corinaldo","pos":37,"id":285447,"soggetto":"Comune di Corinaldo","titolo":"Il paese più bello del mondo: Premio Carafoli","punteggio":77,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"esteuropa","pos":38,"id":285514,"soggetto":"EsteuropaOvest APS","titolo":"RIVE.R Festival XIII","punteggio":77,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"urbania","pos":39,"id":285400,"soggetto":"Comune di Urbania","titolo":"Premio Metauro XXX","punteggio":75,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"camminare","pos":40,"id":285368,"soggetto":"Università del Camminare APS","titolo":"Lo Spirito e La Terra","punteggio":74,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"sassoferrato","pos":41,"id":285297,"soggetto":"Comune di Sassoferrato","titolo":"75ª Rassegna Internazionale d'Arte / Premio G.B. Salvi","punteggio":74,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"ijshaamanka","pos":42,"id":285425,"soggetto":"ASD Ijshaamanka","titolo":"Alter Art Festival 2026 habitat","punteggio":73,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"bianchini","pos":43,"id":285481,"soggetto":"Circolo Culturale Angiola Bianchini","titolo":"SABABA - Gioia di vivere 2026","punteggio":73,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"jesi","pos":44,"id":285433,"soggetto":"Comune di Jesi","titolo":"Similitudini 2026","punteggio":71,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"leopardiani","pos":45,"id":285369,"soggetto":"Centro Naz. di Studi Leopardiani","titolo":"Premio Nazionale Giacomo Leopardi per le scuole","punteggio":71,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"animestrada","pos":46,"id":285526,"soggetto":"APS Anime di Strada","titolo":"MountEcho'","punteggio":70,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"luoghiscrittura","pos":47,"id":285591,"soggetto":"Ass. Culturale I Luoghi della Scrittura APS","titolo":"Rassegna Incontri con l'Autore","punteggio":68,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"bababoom","pos":48,"id":285459,"soggetto":"Ass. culturale Bababoom","titolo":"Bababoom festival 2026","punteggio":62,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"amiciprosa","pos":49,"id":285394,"soggetto":"Ass. Amici della Prosa APS","titolo":"8° Concorso drammaturgico - Premio Antonio Conti","punteggio":61,"contributo":null,"esito":"Ammesso non finanziato"},{"chiave":"loreto","pos":null,"id":285489,"soggetto":"Comune di Loreto","titolo":"Premio Loreto Meraviglia 2026","punteggio":52,"contributo":null,"esito":"Sotto soglia (min. 60)"},{"chiave":"gigli","pos":null,"id":285588,"soggetto":"Associazione Beniamino Gigli APS","titolo":"Gigli d'Oro XXV ed. 2026","punteggio":null,"contributo":null,"esito":"Inammissibile (prevalenza spettacolo)"},{"chiave":"benelli","pos":null,"id":285574,"soggetto":"Moto Club Pesaro Tonino Benelli","titolo":"Benelli Week","punteggio":null,"contributo":null,"esito":"Inammissibile (prevalenza turismo/accoglienza)"},{"chiave":"amandola","pos":null,"id":285552,"soggetto":"Comune di Amandola","titolo":"Festa del Beato Antonio e Canestrelle 2026","punteggio":null,"contributo":null,"esito":"Inammissibile (rievocazione storica/spettacolo)"}],"crit":[{"ordine":1,"area":"1. Qualità della proposta progettuale (max 55)","criterio":"Adeguata descrizione del progetto","punti":18,"max":20},{"ordine":2,"area":"1. Qualità della proposta progettuale (max 55)","criterio":"Rilievo artistico","punti":25,"max":35},{"ordine":3,"area":"2. Coinvolgimento del territorio (max 20)","criterio":"Collaborazioni e sinergie territoriali","punti":8,"max":8},{"ordine":4,"area":"2. Coinvolgimento del territorio (max 20)","criterio":"Iniziative in rete teatri storici","punti":0,"max":2},{"ordine":5,"area":"2. Coinvolgimento del territorio (max 20)","criterio":"Valorizzazione paesaggio, storia e patrimonio culturale","punti":10,"max":10},{"ordine":6,"area":"3. Comunicazione e promozione (max 12)","criterio":"Adeguato piano di comunicazione e promozione","punti":12,"max":12},{"ordine":7,"area":"4. Progetto in rete, minimo 3 soggetti (max 5)","criterio":"Progetto in rete","punti":5,"max":5},{"ordine":8,"area":"5. Sostenibilità economica (max 5)","criterio":"Entità del contributo regionale % sul costo","punti":1,"max":3},{"ordine":9,"area":"5. Sostenibilità economica (max 5)","criterio":"Finanziamenti % di soggetti terzi","punti":1,"max":2},{"ordine":10,"area":"6. Autorevolezza e risonanza dell'iniziativa (max 3, solo Misura A)","criterio":"Autorevolezza e risonanza","punti":3,"max":3}],"dom":{"id":285532,"costo_progetto":72630.0,"contributo_richiesto":36000.0,"perc_contributo_regionale":49.56,"perc_soggetti_terzi":50.43,"contributo_massimo_concedibile":36000.0,"totale_punteggio":83}};
+
+(function () {
+  var g25 = DATA.g25, g26 = DATA.g26;
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---- formattazione ----
+  function eur(v) {
+    if (v == null) return "—";
+    return v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  }
+  function eurShort(v) {
+    if (v == null) return "—";
+    return v.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " €";
+  }
+  function pt(v) { return v == null ? "—" : String(v).replace(".", ","); }
+  function trunc(s, n) { s = String(s || ""); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + "…" : s; }
+  function isFin(r) { return !!r && /^Finanziato/.test(r.esito); }
+  function inGrad(r) { return !!r && r.pos != null; }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---- riepilogo per anno ----
+  function riepilogo(rows) {
+    var fin = rows.filter(isFin), grad = rows.filter(inGrad);
+    return {
+      domande: rows.length, graduatoria: grad.length, finanziati: fin.length,
+      esclusi: rows.length - grad.length,
+      totale: Math.round(fin.reduce(function (s, r) { return s + (r.contributo || 0); }, 0) * 100) / 100,
+      soglia: Math.min.apply(null, fin.map(function (r) { return r.punteggio; }))
+    };
+  }
+  var K25 = riepilogo(g25), K26 = riepilogo(g26);
+
+  // ---- confronto per soggetto ----
+  var STATI = [
+    { s: "Finanziato in entrambi", c: "var(--c-fin)" },
+    { s: "Ha perso il finanziamento", c: "var(--c-lost)" },
+    { s: "Nuovo e finanziato", c: "var(--c-new)" },
+    { s: "Nuovo, ammesso non finanziato", c: "var(--c-newnf)" },
+    { s: "Nuovo, escluso", c: "var(--c-muted)" },
+    { s: "Non ripresentato nel 2026", c: "var(--c-out)" },
+    { s: "Escluso nel 2025, ammesso nel 2026", c: "var(--c-muted)" },
+    { s: "Escluso nel 2025, non ripresentato", c: "var(--c-muted)" }
+  ];
+  function colStato(s) { for (var i = 0; i < STATI.length; i++) if (STATI[i].s === s) return STATI[i].c; return "var(--c-muted)"; }
+
+  var by25 = {}, by26 = {}, keys = [];
+  g26.forEach(function (r) { by26[r.chiave] = r; keys.push(r.chiave); });
+  g25.forEach(function (r) { by25[r.chiave] = r; if (!by26[r.chiave]) keys.push(r.chiave); });
+  var CONF = keys.map(function (k) {
+    var a = by25[k], b = by26[k], stato;
+    if (a && b) {
+      if (isFin(a) && isFin(b)) stato = "Finanziato in entrambi";
+      else if (isFin(a) && inGrad(b)) stato = "Ha perso il finanziamento";
+      else stato = "Escluso nel 2025, ammesso nel 2026";
+    } else if (a) stato = isFin(a) ? "Non ripresentato nel 2026" : "Escluso nel 2025, non ripresentato";
+    else stato = isFin(b) ? "Nuovo e finanziato" : (inGrad(b) ? "Nuovo, ammesso non finanziato" : "Nuovo, escluso");
+    var p25 = a ? a.punteggio : null, p26 = b ? b.punteggio : null;
+    return {
+      chiave: k, soggetto: (b || a).soggetto, progetto: (b || a).titolo,
+      pos25: a ? a.pos : null, pt25: p25, contr25: a ? a.contributo : null, esito25: a ? a.esito : null,
+      pos26: b ? b.pos : null, pt26: p26, contr26: b ? b.contributo : null, esito26: b ? b.esito : null,
+      delta: (p25 != null && p26 != null) ? Math.round((p26 - p25) * 10) / 10 : null,
+      stato: stato
+    };
+  });
+
+  // ---- Fosforo ----
+  var f25 = by25.fosforo, f26 = by26.fosforo;
+  var prima = g26.filter(function (r) { return r.pos != null && r.pos < f26.pos; });
+  var FOS = {
+    gap: Math.round((K26.soglia - f26.punteggio) * 10) / 10,
+    davanti: prima.filter(function (r) { return !isFin(r); }).length,
+    pari: prima.filter(function (r) { return r.punteggio === f26.punteggio; }).length
+  };
+
+  // ---- testo di apertura ----
+  var take = document.getElementById("takeaway");
+  function add(parent, txt, bold) { parent.appendChild(bold ? el("b", null, txt) : document.createTextNode(txt)); }
+  add(take, "Nel 2026 sono stati finanziati "); add(take, K26.finanziati, 1);
+  add(take, " progetti su "); add(take, K26.graduatoria, 1);
+  add(take, " in graduatoria (nel 2025 erano "); add(take, K25.finanziati, 1);
+  add(take, " su "); add(take, K25.graduatoria, 1);
+  add(take, "). Per essere finanziati servivano almeno "); add(take, pt(K26.soglia), 1);
+  add(take, " punti, contro i "); add(take, pt(K25.soglia), 1);
+  add(take, " dell'anno prima. Fosforo ha "); add(take, pt(f26.punteggio), 1);
+  add(take, " punti (" + pt(f25.punteggio) + " nel 2025) ed è "); add(take, f26.pos + "°", 1);
+  add(take, ": " + f26.esito.toLowerCase() + ".");
+
+  // ---- riquadri ----
+  var tiles = [
+    ["Progetti finanziati 2026", K26.finanziati, "2025: " + K25.finanziati],
+    ["Contributi assegnati 2026", eurShort(K26.totale), "2025: " + eurShort(K25.totale)],
+    ["Punteggio dell'ultimo finanziato 2026", pt(K26.soglia), "2025: " + pt(K25.soglia)],
+    ["Domande presentate 2026", K26.domande, "2025: " + K25.domande + " · escluse 2026: " + K26.esclusi]
+  ];
+  var kpi = document.getElementById("kpi");
+  tiles.forEach(function (t) {
+    var c = el("div", { "class": "card" });
+    c.appendChild(el("div", { "class": "tile-l" }, t[0]));
+    c.appendChild(el("div", { "class": "big" }, String(t[1])));
+    c.appendChild(el("div", { "class": "prev" }, t[2]));
+    kpi.appendChild(c);
+  });
+
+  // ---- scheda Fosforo ----
+  var fg = document.getElementById("fos-grid");
+  function colonna(titolo, righe) {
+    var d = el("div");
+    d.appendChild(el("div", { "class": "yr" }, titolo));
+    righe.forEach(function (r) { var kv = el("div", { "class": "kv" }); kv.appendChild(el("span", null, r[0])); kv.appendChild(el("span", null, r[1])); d.appendChild(kv); });
+    return d;
+  }
+  fg.appendChild(colonna("2025 · Misura B2", [["Posizione", f25.pos + "° su " + K25.graduatoria], ["Punteggio", pt(f25.punteggio)], ["Contributo", eur(f25.contributo)]]));
+  fg.appendChild(colonna("2026 · Misura A storicizzate", [["Posizione", f26.pos + "° su " + K26.graduatoria], ["Punteggio", pt(f26.punteggio)], ["Esito", f26.esito]]));
+  var gp = document.getElementById("fos-gap");
+  add(gp, "Mancano "); add(gp, pt(FOS.gap), 1);
+  add(gp, " punti per arrivare all'ultimo progetto finanziato. Davanti a Fosforo ci sono "); add(gp, FOS.davanti, 1);
+  add(gp, " progetti ammessi ma non finanziati, di cui "); add(gp, FOS.pari, 1);
+  add(gp, " con lo stesso punteggio.");
+
+  // ---- Fosforo: punteggi per criterio (scheda di valutazione 285532) ----
+  var CRIT = DATA.crit.slice().sort(function (a, b) { return a.ordine - b.ordine; });
+  var DOM = DATA.dom;
+  var cPunti = CRIT.reduce(function (s, r) { return s + r.punti; }, 0);
+  var cMax = CRIT.reduce(function (s, r) { return s + r.max; }, 0);
+  var cPersi = CRIT.filter(function (r) { return r.max > r.punti; })
+    .sort(function (a, b) { return (b.max - b.punti) - (a.max - a.punti); })
+    .map(function (r) { return r.criterio.toLowerCase() + " (−" + (r.max - r.punti) + ")"; });
+  var cn = document.getElementById("crit-note");
+  add(cn, "Dalla scheda di valutazione della domanda 285532. Fosforo ha preso "); add(cn, cPunti, 1);
+  add(cn, " punti su "); add(cn, cMax, 1); add(cn, ": i "); add(cn, cMax - cPunti, 1);
+  add(cn, " mancanti vengono da " + (cPersi.length > 1 ? cPersi.slice(0, -1).join(", ") + " e " + cPersi[cPersi.length - 1] : cPersi[0]) + ".");
+  var fd = document.getElementById("fos-dom");
+  fd.appendChild(colonna("Domanda 2026", [["Costo del progetto", eur(DOM.costo_progetto)], ["Contributo richiesto", eur(DOM.contributo_richiesto)]]));
+  fd.appendChild(colonna("Sostenibilità economica", [["Contributo regionale sul costo", pt(DOM.perc_contributo_regionale) + "%"], ["Finanziamento di soggetti terzi", pt(DOM.perc_soggetti_terzi) + "%"]]));
+
+  // ---- tooltip ----
+  function makeTip(box) {
+    var t = el("div", { "class": "tip" }); box.appendChild(t);
+    return {
+      show: function (lines, ev) {
+        t.textContent = "";
+        lines.filter(Boolean).forEach(function (l) { t.appendChild(el("div", null, l)); });
+        t.style.display = "block";
+        var b = box.getBoundingClientRect();
+        var x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+        if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+        if (y + t.offsetHeight > b.height) y = Math.max(0, ev.clientY - b.top - t.offsetHeight - 12);
+        t.style.left = x + "px"; t.style.top = y + "px";
+      },
+      hide: function () { t.style.display = "none"; }
+    };
+  }
+  function scale(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+
+  // ---- grafico 1: punteggi 2026 ----
+  function drawDots() {
+    var box = document.getElementById("chart-dots"); box.textContent = "";
+    var rows = g26.filter(function (r) { return r.punteggio != null; }).sort(function (a, b) { return (a.pos || 999) - (b.pos || 999); });
+    var W = box.clientWidth || 700, rowH = 19, top = 30, bottom = 28, right = 40;
+    var labelW = Math.round(Math.min(300, Math.max(120, W * 0.42)));
+    var H = top + rows.length * rowH + bottom;
+    var x = scale(50, 95, labelW, W - right);
+    var svg = svgEl("svg", { width: W, height: H, role: "img", "aria-label": "Graduatoria 2026: " + K26.finanziati + " progetti finanziati, ultimo finanziato a " + pt(K26.soglia) + " punti" });
+    [50, 60, 70, 80, 90].forEach(function (t) {
+      svg.appendChild(svgEl("line", { x1: x(t), x2: x(t), y1: top - 4, y2: H - bottom, stroke: "var(--grid)" }));
+      svg.appendChild(svgEl("text", { "class": "axis", x: x(t), y: H - bottom + 16, "text-anchor": "middle" }, t));
+    });
+    [[60, "minimo 60"], [K26.soglia, "ultimo finanziato " + pt(K26.soglia)]].forEach(function (r) {
+      svg.appendChild(svgEl("line", { x1: x(r[0]), x2: x(r[0]), y1: top - 8, y2: H - bottom, stroke: "var(--ref)", "stroke-dasharray": "3 3" }));
+      svg.appendChild(svgEl("text", { "class": "refl", x: x(r[0]) - 4, y: top - 12, "text-anchor": "end" }, r[1]));
+    });
+    var lastFin = -1; rows.forEach(function (r, i) { if (isFin(r)) lastFin = i; });
+    if (lastFin >= 0) { var yb = top + (lastFin + 1) * rowH; svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: yb, y2: yb, stroke: "var(--ref)" })); }
+    var maxC = Math.max(8, Math.floor((labelW - 12) / 6.6));
+    var tip;
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2, me = r.chiave === "fosforo";
+      var g = svgEl("g");
+      g.appendChild(svgEl("line", { x1: x(50), x2: x(r.punteggio), y1: cy, y2: cy, stroke: "var(--grid)" }));
+      g.appendChild(svgEl("circle", { cx: x(r.punteggio), cy: cy, r: me ? 6 : 4.5, fill: me ? "var(--c-fos)" : (isFin(r) ? "var(--c-fin)" : "var(--c-muted)") }));
+      g.appendChild(svgEl("text", { "class": "lbl" + (me ? " me" : ""), x: labelW - 10, y: cy, dy: "0.32em", "text-anchor": "end" }, trunc((r.pos ? r.pos + ". " : "– ") + r.soggetto, maxC)));
+      g.appendChild(svgEl("text", { "class": "val", x: x(r.punteggio) + 9, y: cy, dy: "0.32em" }, pt(r.punteggio)));
+      var hit = svgEl("rect", { "class": "hit", x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" });
+      hit.addEventListener("pointermove", function (ev) { tip.show([(r.pos ? r.pos + "° · " : "") + r.soggetto, r.titolo, "Punteggio: " + pt(r.punteggio), "Esito: " + r.esito, r.contributo != null ? "Contributo: " + eur(r.contributo) : null], ev); });
+      hit.addEventListener("pointerleave", function () { tip.hide(); });
+      g.appendChild(hit);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+    tip = makeTip(box);
+  }
+
+  // ---- grafico 2: 2025 → 2026 ----
+  function drawDumbbell() {
+    var box = document.getElementById("chart-dumbbell"); box.textContent = "";
+    var rows = CONF.filter(function (r) { return r.pt25 != null && r.pt26 != null; })
+      .sort(function (a, b) { return (b.pt26 - a.pt26) || (a.pos26 - b.pos26); });
+    var W = box.clientWidth || 700, rowH = 21, top = 10, bottom = 28, right = 24;
+    var labelW = Math.round(Math.min(300, Math.max(120, W * 0.42)));
+    var H = top + rows.length * rowH + bottom;
+    var lo = Math.floor(Math.min.apply(null, rows.map(function (r) { return Math.min(r.pt25, r.pt26); })) / 5) * 5;
+    var x = scale(lo, 95, labelW, W - right);
+    var svg = svgEl("svg", { width: W, height: H, role: "img", "aria-label": "Punteggi 2025 e 2026 dei " + rows.length + " soggetti presenti in entrambe le graduatorie" });
+    var step = (W - labelW) < 260 ? 10 : 5;
+    for (var t = lo; t <= 95; t += step) {
+      svg.appendChild(svgEl("line", { x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: "var(--grid)" }));
+      svg.appendChild(svgEl("text", { "class": "axis", x: x(t), y: H - bottom + 16, "text-anchor": "middle" }, t));
+    }
+    var maxC = Math.max(8, Math.floor((labelW - 12) / 6.6));
+    var tip;
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2, c = colStato(r.stato), me = r.chiave === "fosforo";
+      var g = svgEl("g");
+      g.appendChild(svgEl("line", { x1: x(r.pt25), x2: x(r.pt26), y1: cy, y2: cy, stroke: me ? "var(--c-fos)" : c, "stroke-width": 2, opacity: 0.6 }));
+      g.appendChild(svgEl("circle", { cx: x(r.pt25), cy: cy, r: 4, fill: "#0f2c43", stroke: me ? "var(--c-fos)" : c, "stroke-width": 1.5 }));
+      g.appendChild(svgEl("circle", { cx: x(r.pt26), cy: cy, r: me ? 6 : 4.5, fill: me ? "var(--c-fos)" : c }));
+      g.appendChild(svgEl("text", { "class": "lbl" + (me ? " me" : ""), x: labelW - 10, y: cy, dy: "0.32em", "text-anchor": "end" }, trunc(r.soggetto, maxC)));
+      var hit = svgEl("rect", { "class": "hit", x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" });
+      hit.addEventListener("pointermove", function (ev) {
+        tip.show([r.soggetto,
+          "2025: " + r.pos25 + "° · " + pt(r.pt25) + " punti · " + eur(r.contr25),
+          "2026: " + r.pos26 + "° · " + pt(r.pt26) + " punti · " + (r.contr26 != null ? eur(r.contr26) : "non finanziato"),
+          "Variazione: " + (r.delta > 0 ? "+" : "") + pt(r.delta) + " punti"], ev);
+      });
+      hit.addEventListener("pointerleave", function () { tip.hide(); });
+      g.appendChild(hit);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+    tip = makeTip(box);
+  }
+
+  // ---- grafico 3 + tabella ----
+  var filtro = "";
+  var sortKey = "pos26", sortDir = 1;
+  var sel = document.getElementById("filtro");
+  var CONTE = STATI.map(function (s) { return { stato: s.s, c: s.c, n: CONF.filter(function (r) { return r.stato === s.s; }).length }; }).filter(function (s) { return s.n > 0; });
+  CONTE.forEach(function (s) { sel.appendChild(el("option", { value: s.stato }, s.stato + " (" + s.n + ")")); });
+  sel.addEventListener("change", function () { filtro = sel.value; drawStati(); drawTable(); });
+
+  function drawStati() {
+    var box = document.getElementById("chart-stati"); box.textContent = "";
+    var W = box.clientWidth || 700, rowH = 26, right = 36;
+    var labelW = Math.round(Math.min(280, Math.max(140, W * 0.45)));
+    var max = Math.max.apply(null, CONTE.map(function (s) { return s.n; }));
+    var x = scale(0, max, labelW, W - right);
+    var svg = svgEl("svg", { width: W, height: CONTE.length * rowH + 4, role: "img", "aria-label": "Numero di soggetti per esito del confronto 2025-2026" });
+    var maxC = Math.max(8, Math.floor((labelW - 12) / 6.6));
+    var tip;
+    CONTE.forEach(function (s, i) {
+      var y0 = i * rowH, g = svgEl("g");
+      g.appendChild(svgEl("rect", { x: labelW, y: y0 + 5, height: rowH - 10, width: Math.max(1, x(s.n) - labelW), rx: 3, fill: s.c, opacity: (!filtro || filtro === s.stato) ? 1 : 0.3 }));
+      g.appendChild(svgEl("text", { "class": "lbl", x: labelW - 10, y: y0 + rowH / 2, dy: "0.32em", "text-anchor": "end" }, trunc(s.stato, maxC)));
+      g.appendChild(svgEl("text", { "class": "val", x: x(s.n) + 6, y: y0 + rowH / 2, dy: "0.32em" }, s.n));
+      var hit = svgEl("rect", { "class": "hit", x: 0, y: y0, width: W, height: rowH, fill: "transparent" });
+      hit.addEventListener("pointermove", function (ev) { tip.show([s.stato, s.n + " soggetti", "Tocca per filtrare la tabella"], ev); });
+      hit.addEventListener("pointerleave", function () { tip.hide(); });
+      hit.addEventListener("click", function () { filtro = filtro === s.stato ? "" : s.stato; sel.value = filtro; drawStati(); drawTable(); });
+      g.appendChild(hit);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+    tip = makeTip(box);
+  }
+
+  var COLS = [
+    { k: "soggetto", t: "Soggetto e progetto" },
+    { k: "pos25", t: "Pos. 2025", n: 1, y: 1 },
+    { k: "pt25", t: "Punti 2025", n: 1 },
+    { k: "contr25", t: "Contributo 2025", n: 1 },
+    { k: "pos26", t: "Pos. 2026", n: 1, y: 1 },
+    { k: "pt26", t: "Punti 2026", n: 1 },
+    { k: "contr26", t: "Contributo 2026", n: 1 },
+    { k: "delta", t: "Δ punti", n: 1, y: 1 },
+    { k: "stato", t: "Esito" }
+  ];
+  var thead = document.getElementById("thead");
+  COLS.forEach(function (c) {
+    var th = el("th", { "class": (c.n ? "n" : "") + (c.y ? " y" : ""), scope: "col", tabindex: "0" }, c.t);
+    function ordina() {
+      if (sortKey === c.k) sortDir = -sortDir; else { sortKey = c.k; sortDir = (c.k === "pt25" || c.k === "pt26" || c.k === "delta" || c.k === "contr25" || c.k === "contr26") ? -1 : 1; }
+      drawTable();
+    }
+    th.addEventListener("click", ordina);
+    th.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ordina(); } });
+    c.th = th; thead.appendChild(th);
+  });
+
+  function posTxt(p, esito) { return p != null ? p + "°" : (esito ? "escl." : "—"); }
+
+  function drawTable() {
+    COLS.forEach(function (c) { if (c.k === sortKey) c.th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); else c.th.removeAttribute("aria-sort"); });
+    var rows = CONF.filter(function (r) { return !filtro || r.stato === filtro; }).slice();
+    rows.sort(function (a, b) {
+      var va = a[sortKey], vb = b[sortKey];
+      if (va == null && vb == null) return (a.pos25 || 900) - (b.pos25 || 900);
+      if (va == null) return 1; if (vb == null) return -1;
+      if (typeof va === "string") return va.localeCompare(vb, "it") * sortDir;
+      return (va - vb) * sortDir || ((a.pos25 || 900) - (b.pos25 || 900));
+    });
+    var tb = document.getElementById("tbody"); tb.textContent = "";
+    rows.forEach(function (r) {
+      var tr = el("tr"); if (r.chiave === "fosforo") tr.className = "me";
+      var s = el("td", { "class": "sog" }); s.appendChild(el("span", null, r.soggetto)); s.appendChild(el("span", { "class": "prog" }, r.progetto)); tr.appendChild(s);
+      tr.appendChild(el("td", { "class": "n y" }, posTxt(r.pos25, r.esito25)));
+      tr.appendChild(el("td", { "class": "n" }, pt(r.pt25)));
+      tr.appendChild(el("td", { "class": "n" }, eur(r.contr25)));
+      tr.appendChild(el("td", { "class": "n y" }, posTxt(r.pos26, r.esito26)));
+      tr.appendChild(el("td", { "class": "n" }, pt(r.pt26)));
+      tr.appendChild(el("td", { "class": "n" }, eur(r.contr26)));
+      tr.appendChild(el("td", { "class": "n y" + (r.delta > 0 ? " up" : r.delta < 0 ? " down" : "") }, r.delta == null ? "—" : (r.delta > 0 ? "+" : "") + pt(r.delta)));
+      var st = el("td"), pill = el("span", { "class": "pill" }), dot = el("i", { "class": "sw" });
+      dot.style.background = colStato(r.stato);
+      pill.appendChild(dot); pill.appendChild(el("span", null, r.stato)); st.appendChild(pill); tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    document.getElementById("count").textContent = rows.length + (rows.length === 1 ? " soggetto" : " soggetti");
+  }
+
+  // ---- grafico punteggi per criterio ----
+  function drawCrit() {
+    var box = document.getElementById("chart-crit"); box.textContent = "";
+    var W = box.clientWidth || 700, rowH = 26, right = 86;
+    var labelW = Math.round(Math.min(320, Math.max(130, W * 0.45)));
+    var x = function (f) { return labelW + f * (W - right - labelW); };
+    var svg = svgEl("svg", { width: W, height: CRIT.length * rowH + 4, role: "img", "aria-label": "Punteggio di Fosforo 2026 per criterio, in proporzione al massimo di ciascun criterio" });
+    var maxC = Math.max(8, Math.floor((labelW - 12) / 6.6));
+    var tip;
+    CRIT.forEach(function (r, i) {
+      var y0 = i * rowH, g = svgEl("g"), lost = r.max - r.punti;
+      g.appendChild(svgEl("rect", { x: labelW, y: y0 + 6, height: rowH - 12, width: x(1) - labelW, rx: 3, fill: "var(--grid)", stroke: "var(--border)" }));
+      g.appendChild(svgEl("rect", { x: labelW, y: y0 + 6, height: rowH - 12, width: Math.max(0, x(r.punti / r.max) - labelW), rx: 3, fill: "var(--c-fos)" }));
+      g.appendChild(svgEl("text", { "class": "lbl", x: labelW - 10, y: y0 + rowH / 2, dy: "0.32em", "text-anchor": "end" }, trunc(r.criterio, maxC)));
+      g.appendChild(svgEl("text", { "class": "val", x: x(1) + 8, y: y0 + rowH / 2, dy: "0.32em" }, r.punti + "/" + r.max + (lost > 0 ? " (−" + lost + ")" : "")));
+      var hit = svgEl("rect", { "class": "hit", x: 0, y: y0, width: W, height: rowH, fill: "transparent" });
+      hit.addEventListener("pointermove", function (ev) { tip.show([r.criterio, r.area, "Punti: " + r.punti + " su " + r.max, lost > 0 ? "Non ottenuti: " + lost : "Punteggio pieno"], ev); });
+      hit.addEventListener("pointerleave", function () { tip.hide(); });
+      g.appendChild(hit);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+    tip = makeTip(box);
+  }
+
+  function drawAll() { drawCrit(); drawDots(); drawDumbbell(); drawStati(); }
+  drawAll(); drawTable();
+  // Ridisegna quando cambia la larghezza della colonna (anche quando compare
+  // la barra di scorrimento, che window.resize non segnala)
+  var box0 = document.getElementById("chart-dots"), lastW = null, timer;
+  function onWidth() {
+    if (box0.clientWidth === lastW) return; lastW = box0.clientWidth;
+    clearTimeout(timer); timer = setTimeout(drawAll, 80);
+  }
+  if (window.ResizeObserver) new ResizeObserver(onWidth).observe(box0);
+  else window.addEventListener("resize", onWidth);
+})();
+</script>
+</body>
+</html>
